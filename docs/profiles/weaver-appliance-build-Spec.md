@@ -17,6 +17,11 @@ the `act/appliance-arch` stack (release 2.0, pull request 35); the
 
 ---
 
+**This document is the record of the retired Arch Linux image build, 2026-11-12 to
+2026-11-19.** The appliance's operating system is Fedora (the operator's choice of
+2026-11-21, `weaver-appliance-profile` section 3.1). The Spec of the Fedora image's
+build is not written.
+
 ## 0. What this document is
 
 The Spec of the appliance image's build. It covers the scripts that make, seal and prove
