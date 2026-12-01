@@ -3,14 +3,17 @@
 **Status:** Merged in pull request 32 (2026-11-16) and revised with release 1.0 in pull
 request 33 (2026-11-16); revised for release 2.0's base and the survey's format in pull
 request 37 (merged 2026-11-17); revised for the appliance template, release 5.0, in the
-`act/appliance-template` stack (pull request 44), not merged.
+`act/appliance-template` stack (pull request 44), not merged; revised for Fedora on the
+branch `docs-appliance-profile-fedora`, not merged.
 **Date filed:** 2026-11-15
 **Document ID:** `weaver-appliance-profile`
 **Class:** deployment profile, per `deployment-profile-convention.md` in this directory
-**Authority:** the operator's written brief of 2026-11-14 on the appliance path, his
-rulings of 2026-11-14 and 2026-11-15, his rulings of 2026-11-16, the rulings on the
-setup pages among them, and the operator's rulings of 2026-11-19 on the appliance
-template. Where two of them differ, the later one holds.
+**Authority:** the operator's written brief of 2026-11-14 on the appliance path, the
+operator's rulings of 2026-11-14 and 2026-11-15, the rulings of 2026-11-16, the rulings
+on the setup pages among them, the rulings of 2026-11-19 on the appliance template, the
+choice of Fedora of 2026-11-21, the rulings of 2026-11-23 on the two environments, and
+the rulings of 2026-11-29 and 2026-11-30 on the loop's Python. Where two of them differ,
+the later one holds.
 **Editorial:** ASCII, absolute dates, prose at 88 characters.
 
 ---
@@ -106,21 +109,44 @@ just bring the board and the wires".
 
 ### 3.1 What the image carries
 
-**The operating system is Arch Linux, pinned** (the operator's ruling of 2026-11-16):
-the arch-boxes cloud image of 2026-11-15, its packages brought to the Arch Linux
-Archive's snapshot of that day and never past it. That base is release 2.0, under the
-operator's decision 4 of 2026-11-15: an operating system change with a recompile moves
-the release. Release 1.0 was built on Ubuntu 26.04.
+**The operating system is Fedora 45** (the operator's choice of 2026-11-21). The guest
+operating system is the suite's and not the operator's: the operator downloads an
+appliance, a Fedora virtual machine with the binaries already installed (the operator's
+rulings of 2026-11-23). Under the operator's decision 4 of 2026-11-15, an operating
+system change with a recompile moves the release. No release number is assigned to the
+Fedora image in this repository.
 
-**The NVIDIA driver is Arch's own prebuilt open kernel module, release 620.70.06**, with
-the kernel held to match it. No compiler runs near the driver. Arch signs no module with
-a key that a firmware trusts, so Secure Boot stays off. Release 1.0 carried Ubuntu's
-prebuilt and signed module of the 615 branch, which loaded under Secure Boot.
+**The record of the earlier releases.** Release 1.0 was built on Ubuntu 26.04 and
+carried Ubuntu's prebuilt and signed module of the 615 branch, which loaded under Secure
+Boot. Releases 2.0 to 5.0 were built on Arch Linux, pinned (the operator's ruling of
+2026-11-16): the arch-boxes cloud image of 2026-11-15, its packages brought to the Arch
+Linux Archive's snapshot of that day and never past it, with Arch's own prebuilt open
+kernel module of the NVIDIA driver, release 620.70.06, and the kernel held to match it.
+No compiler ran near the driver. Arch signs no module with a key that a firmware trusts,
+so Secure Boot stayed off on those releases.
 
-**The binaries of the WeaverAgent system are compiled inside the image from named
-commits.** After the build, the build tooling and the source trees are removed and the
-image is sealed. The image states the commits it was compiled from, its driver version
-and its own version.
+**Three facts of the Fedora image are unmeasured:** the NVIDIA driver's release, the
+driver's package source, and the kernel on the appliance. So is whether the driver's
+module loads under Secure Boot.
+
+**The loop's interpreter is Python 3.15 from Fedora's default repositories, one Python
+for each agent** (the operator's rulings of 2026-11-29 and 2026-11-30). The loop runner
+uses the standard library alone (the ruling of 2026-11-30). The runner needs Python 3.12
+or later, and refuses an older interpreter at a load (WeaverAgent's
+`weaver-harness-Spec` section 2.5 and `weaver-harness-loop-contract` section 7). Python
+3.15.2 was measured on the first agent appliance on 2026-11-26 (WeaverAgent's
+`docs/project/brief-2026-11-26-the-loop-process.md`).
+
+**The binaries of the WeaverAgent system are compiled from named commits.** Releases 1.0
+to 5.0 compiled them inside the image, then removed the build tooling and the source
+trees and sealed the image. The image states the commits it was compiled from, its
+driver version and its own version.
+
+**How a Fedora image is made.** In development the stack is built on a build virtual
+machine and carried, as one set of bytes, to a clean Fedora virtual machine by the carry
+set (the carry act's brief, WeaverAgent's `docs/project/brief-2026-11-23-carry.md`, on
+the `act/carry` stack and not merged). That virtual machine is then finished and sealed.
+The written build of the Fedora image is not in this repository yet.
 
 **The build is made to be reproducible from its commits** (ruling of 2026-11-15). Two
 build settings do it: a compiler flag that fixes the names of the compiler's temporary
@@ -365,11 +391,12 @@ side. The kernel modules were separate builds of one driver version. The C libra
 math library and the C++ runtime were each distribution's own. Nothing was
 pre-registered. The host was not run again after the guest.
 
-**They do not cover the image.** The image compiles its binaries in place. Release 2.0
-carries driver 620.70.06, the release the counts ran, as Arch's prebuilt open module,
-on Arch Linux; release 1.0 carried the 615 branch on Ubuntu. A run of the sealed image
-against that host varies the build site, the operating system and its libraries, and the
-driver's build at once.
+**They do not cover the image.** As recorded for the earlier releases: those images
+compiled their binaries in place; release 2.0 carried driver 620.70.06, the release the
+counts ran, as Arch's prebuilt open module, on Arch Linux; release 1.0 carried the 615
+branch on Ubuntu. A run of such a sealed image against that host varies the build site,
+the operating system and its libraries, and the driver's build at once. No count covers
+the Fedora image. Its driver is unmeasured (section 3.1).
 
 **The build site is a participant.** A measurement on 2026-11-14 compared repeated
 builds from the same commits. Two shipped files differed between builds: the SPU and the
