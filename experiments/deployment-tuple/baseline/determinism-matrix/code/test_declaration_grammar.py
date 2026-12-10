@@ -39,10 +39,21 @@ def test_the_declaration_weaver_analysis_writes_is_toml_1_0():
     # byte by weaver-analysis's driver and parsed by weaver-types's config
     # tests, read here by the 1.0 reader too. Perturbation: write an inline
     # table across two lines into the file and this refuses.
+    # The fixture carries one character outside the Basic Multilingual Plane,
+    # so the 1.0 reader is shown decoding it. weaver-analysis's derive wrote
+    # it in the identity block until the identity ruling removed that block
+    # from diagnostic declarations (WeaverAnalysis #29), and now writes it in
+    # the model binding's artifact. Either place is accepted, so this test
+    # holds on both sides of that change.
     with open(DERIVED, "rb") as fh:
         document = tomllib.load(fh)
-    text = document["spu-instruction"]["decoder"]["identity"][0]["content"][0]["text"]
-    assert text.startswith("You are Karl \U0001F600"), text
+    decoder = document["spu-instruction"]["decoder"]
+    if "identity" in decoder:
+        text = decoder["identity"][0]["content"][0]["text"]
+        assert text.startswith("You are Karl \U0001F600"), text
+    else:
+        artifact = decoder["model-binding"]["artifact"]
+        assert artifact.endswith("q8_0 \U0001F600.gguf"), artifact
 
 
 def test_a_toml_1_1_declaration_is_diagnosed_by_name():
