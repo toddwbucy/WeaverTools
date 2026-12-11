@@ -1,9 +1,12 @@
 """One entry point: the cross-precision cells are the matrix's `--cells`
 mode, one main, one session loop and one exit, the sessions it runs being
-data (#716, on the operator's ruling of 2026-09-27).
+data (#716, on the operator's ruling of 2026-09-27). The harness's code stands
+in parts that `confirm_cells.py` runs into its own namespace (2026-12-11), so
+the source this reads is the module's and every part's.
 
 Run with `python3 test_one_entry_point.py` or under pytest.
 """
+import ast
 import contextlib
 import hashlib
 import inspect
@@ -21,12 +24,43 @@ from test_round_nine import TWO_CELLS, agent_fakes  # noqa: E402
 base = dm.base
 
 
+def part_path(part):
+    """A part's path as `confirm_cells.py` compiles it, so a function's
+    `co_filename` names it."""
+    return os.path.join(os.path.dirname(os.path.abspath(base.__file__)), "confirm_cells_parts", part)
+
+
 def test_the_harness_has_no_entry_point_of_its_own():
     # Perturbation: put a main, a session function or a CLI back into
-    # confirm_cells, and this names it.
+    # confirm_cells or into any of its parts, and this names it.
     for gone in ("main", "run_cell", "cell_metadata", "cells_weights", "CELL_CONFIG_KEYS"):
         assert not hasattr(base, gone), gone
     assert "__main__" not in inspect.getsource(base)
+    for part in base.PARTS:
+        with open(part_path(part), encoding="utf-8") as fh:
+            assert "__main__" not in fh.read(), part
+
+
+def test_every_part_runs_in_the_harness_namespace():
+    # The tests replace a function on confirm_cells and hold that the
+    # harness then calls the replacement, which is true only while every
+    # function a part defines finds its neighbours in confirm_cells's own
+    # globals. Perturbation: import a part as a module of its own and bind
+    # its names on confirm_cells, and this names the first function whose
+    # globals are the part's.
+    for part in base.PARTS:
+        path = part_path(part)
+        with open(path, encoding="utf-8") as fh:
+            tree = ast.parse(fh.read())
+        defined = [n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
+        assert defined, part
+        for name in defined:
+            value = getattr(base, name)
+            if isinstance(value, type):
+                assert value.__module__ == base.__name__, (part, name, value.__module__)
+            else:
+                assert value.__globals__ is vars(base), (part, name, value.__module__)
+                assert value.__code__.co_filename == path, (part, name, value.__code__.co_filename)
 
 
 def test_the_matrix_has_one_session_loop():

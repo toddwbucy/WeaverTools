@@ -11,15 +11,48 @@ cross-precision protocol it once ran is the matrix's `--cells` mode. Both come f
 `weaver-experiments` tree at `d04da2a`. Both carry the fixes of #716, named in the
 Spec's section 0, with a test holding that on the path the 2026-09-27 runs took every
 verdict, seed and turn is what it was before, the fields that move named: the declared
-seed and the device each load logged. The `test_*.py` files are the tests of the two,
-three from that tree and `test_recorded_seed.py`, `test_absence_and_evidence.py`,
-`test_round_five.py`, `test_round_seven.py`, `test_round_eight.py`,
-`test_round_nine.py`, `test_round_ten.py`, `test_round_eleven.py`,
-`test_round_twelve.py`, `test_round_thirteen.py`, `test_round_fourteen.py`,
-`test_round_fifteen.py`, `test_round_sixteen.py`, `test_round_seventeen.py`,
-`test_round_eighteen.py` and `test_one_entry_point.py` from #716, and
-`test_record_offset.py` from #698. Each is a plain script and exits non-zero on the
-first failure:
+seed and the device each load logged.
+
+**The harness's code stands in one-job files** in `confirm_cells_parts/`, split out of
+the one file on 2026-12-11 with its behaviour unchanged. `confirm_cells.py` holds the
+imports the parts share and runs each part, in the order its `PARTS` names, into its
+own namespace, so `import confirm_cells` answers every name it answered before. The
+parts are not modules: a test replaces a function on `confirm_cells`, and the harness
+calls the replacement only while every function's globals are that module's.
+`test_one_entry_point.py` holds that they are, part by part. One part per job:
+
+| Part | Its one job |
+| --- | --- |
+| `compare.py` | the comparison of a source turn with its replay, the eight pinned `CHECKS` |
+| `shell.py` | running a command, `sh`, and naming a failure, `_why` |
+| `devices.py` | the devices a load bound: the scope's cards from the driver, the worker's log as the cross-check |
+| `declaration.py` | the declaration read as TOML 1.0, its seed and artifact, one value rewritten in place |
+| `config.py` | the config and the preflight checks made before the run writes anything |
+| `admin_config.py` | admin's configuration read as admin reads it, and the SPU it names |
+| `provenance_close.py` | whether a reader came back with a reading, and how the close relates to the start |
+| `weights_and_binaries.py` | the weights and the weaver binaries, by sha256 |
+| `toolchain.py` | the Rust toolchain in force at the repository, and what runs the SPU |
+| `python_spu.py` | the SPU's kind, and a Python SPU's interpreter, lock and prefix |
+| `engine_libraries.py` | the engine libraries the SPU computes with, by sha256 |
+| `admin_driving.py` | the admin's verbs under `sudo -n`, the gate socket and its turns, the run's last unload |
+| `trace.py` | reading the trace: runs from its tail, a run's load event, a run's turns |
+| `load_holds.py` | holding each load to the session's loop, declaration and SPU |
+| `session.py` | the one session verification, `verify_session` |
+| `run_verdict.py` | the run-wide verdict, `run_verdict`, and the invocation rule |
+
+The `test_*.py` files are the tests of the matrix and the harness: three from that
+tree, `test_agent_spu.py` and `test_declaration_grammar.py` carried with this
+repository's opening, `test_both_spus.py` from this repository's #7,
+`test_recorded_seed.py`, `test_absence_and_evidence.py`, `test_round_five.py`,
+`test_round_seven.py`, `test_round_eight.py`, `test_round_nine.py`,
+`test_round_ten.py`, `test_round_eleven.py`, `test_round_twelve.py`,
+`test_round_thirteen.py`, `test_round_fourteen.py`, `test_round_fifteen.py`,
+`test_round_sixteen.py`, `test_round_seventeen.py`, `test_round_eighteen.py` and
+`test_one_entry_point.py` from #716, and `test_record_offset.py` from #698. Each is a plain script and exits non-zero
+on the first failure. `test_declaration_grammar.py` reads WeaverAnalysis's
+`tests/fixtures/derived-surrogate.toml` from `../WeaverAnalysis` or from
+`WEAVER_ANALYSIS_DIR`, and `test_both_spus.py` reads python-spu's
+`scripts/tree_digest.py` from `../WeaverAgent` or from `WEAVER_AGENT_REPO`:
 
 ```
 python3 test_seed_schedule.py
@@ -42,6 +75,9 @@ python3 test_round_seventeen.py
 python3 test_round_eighteen.py
 python3 test_record_offset.py
 python3 test_one_entry_point.py
+python3 test_agent_spu.py
+python3 test_both_spus.py
+python3 test_declaration_grammar.py
 ```
 
 Stdlib only. It needs the installed agent stack, one agent whose declaration it
