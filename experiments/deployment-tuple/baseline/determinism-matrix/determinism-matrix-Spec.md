@@ -31,9 +31,16 @@ the fields that move are named: the declared seed, null in those runs' records a
 the declaration's own, and the device each session's loads logged. A run from this
 directory is the same instrument as the two thinkpad runs of 2026-09-27, made from
 `d04da2a`. The deposits before them ran earlier revisions of the matrix, and each names
-its own by sha256 where its box facts record one. The two files keep their own
-docstrings and comments, and this document restates only what a reader needs to hold a
-result against.
+its own by sha256 where its box facts record one. The harness's code stands in
+one-job modules, the package `code/confirm_cells_parts/`, split out of the one file on
+2026-12-11 with its behaviour unchanged: `confirm_cells.py` presents them as one
+module, passing every name a part defines through to that part, so the module answers
+every name it answered before and a test's replacement of one of its functions is the
+one the harness calls. One rebinding is not passed through: a stdlib module set on
+`confirm_cells.py`, `base.os = fake` for example, does not reach the parts, since each
+part imports its own. No test sets one. The files keep their own docstrings and
+comments, and this document restates only what a reader needs to hold a result
+against.
 
 **The stack it drives is the agent's as of WeaverAgent main `61d99dce`.** The matrix
 last ran on 2026-10-01, on the stack at `9608e5b`. On 2026-11-12 it was moved onto four
@@ -126,7 +133,7 @@ session loop and one exit, per the operator's ruling of 2026-09-27. A cells run 
 finite and takes no deadline, so it takes no `--hours`, and a run short of its cells is
 not a reproduction result, the log naming the cells it did not serve. A cell's record is
 labelled by its name, precision and artifact, and the summary counts cells as `by_cell`.
-`confirm_cells.py` has no entry point of its own.
+`confirm_cells.py` has no entry point of its own, and none of its parts has one.
 
 ## 3. The session
 
@@ -332,15 +339,17 @@ session. The declaration the loads are
 held to is the bytes the run read at preflight, or the bytes it wrote for the session,
 by the digest of those bytes and never by a read of the file back, and the disk is held
 to them before the run starts. **Every check a session makes is one function**,
-`verify_session` in `confirm_cells.py`: the load, declaration, loop, SPU and device holds,
-the recorded seed, absence, the comparison and the surplus. The one session function,
+`verify_session` in `confirm_cells.py`, its code in `confirm_cells_parts/session.py`:
+the load, declaration, loop, SPU and device holds, the recorded seed, absence, the
+comparison and the surplus. The one session function,
 the matrix's `run_session`, calls it for every session in either mode and verifies
 nothing outside it, so no check can hold for one kind of session and be missing from
 another. It records a raise from its closing unload as it records any other, an
 interrupt there as `interrupted` and anything else as a fault. A config naming no loop
 leaves the loop unchecked.
 
-**The run-wide verdict is one function too**, `run_verdict` in `confirm_cells.py`: at
+**The run-wide verdict is one function too**, `run_verdict` in `confirm_cells.py`, its
+code in `confirm_cells_parts/run_verdict.py`: at
 least one session ran and every session reproduced, every window field reads
 `unchanged`, the weights window and the stack's three required, no binary was resolved
 by a guess, and the sessions read one device binding. The one main exits on it and only
@@ -594,5 +603,5 @@ and the seed and W0 runs of 2026-09-08. On thinkpad: 2026-08-27, 2026-08-29 at
 card's clock before every load, stays in `weaver-experiments` with the result it
 produced and joins this probe by its own act. How to run the probe on a box is
 `code/README.md`'s, as is its file list: `determinism_matrix.py`, the one entry point,
-`confirm_cells.py`, the harness it imports, with no entry point of its own, and the
-tests.
+`confirm_cells.py`, the harness it imports, with no entry point of its own, its parts
+in `confirm_cells_parts/`, and the tests.
