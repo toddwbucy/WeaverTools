@@ -1,10 +1,17 @@
 """Driving the agent: the admin's verbs under `sudo -n`, the gate socket and
 its turns, and the run's closing unload.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+import json
+import os
+import socket
+import time
+
+from . import declaration, shell
 
 
 def admin(cfg, verb):
@@ -13,7 +20,7 @@ def admin(cfg, verb):
     The admin prints its answer and exits 0, or prints its refusal and exits
     1 (`weaver-admin/src/surface.rs`), and an answer is read only where the
     two agree, by `admin_answered`."""
-    r = sh(["sudo", "-n", f"WEAVER_ADMIN_CONFIG={cfg['admin_config']}",
+    r = shell.sh(["sudo", "-n", f"WEAVER_ADMIN_CONFIG={cfg['admin_config']}",
             cfg["admin_bin"], verb, cfg["agent"]])
     line = (r.stdout.strip().splitlines() or [""])[-1]
     try:
@@ -72,4 +79,4 @@ def release(cfg):
     answer = admin(cfg, "unload")
     if admin_answered(answer, states=("unloaded",), refusals=("no_residency",)):
         return None
-    return f"the run's closing unload was refused, the agent may still be loaded: {canonical(answer)}"
+    return f"the run's closing unload was refused, the agent may still be loaded: {declaration.canonical(answer)}"

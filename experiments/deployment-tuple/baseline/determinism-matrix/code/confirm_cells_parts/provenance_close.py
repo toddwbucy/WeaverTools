@@ -1,10 +1,12 @@
 """The provenance close: whether a reader came back with a reading, and how
 a reading at the close relates to the reading at the start.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+from . import admin_config, shell
 
 
 def is_reading(value):
@@ -71,9 +73,9 @@ def closing_resolution(cfg):
     which marks the run interrupted (#716, after the fold).
     """
     try:
-        return _resolve_spu(cfg), None
+        return admin_config._resolve_spu(cfg), None
     except Exception as e:  # noqa: BLE001
-        return None, {"unreadable": f"the SPU resolution raised: {_why(e)}"}
+        return None, {"unreadable": f"the SPU resolution raised: {shell._why(e)}"}
 
 
 def provenance_close(cfg, reader, at_start, what, essence=None):
@@ -101,7 +103,7 @@ def provenance_close(cfg, reader, at_start, what, essence=None):
     try:
         at_close = reader(cfg)
     except Exception as e:  # noqa: BLE001
-        at_close = {"unreadable": f"{what}: {_why(e)}"}
+        at_close = {"unreadable": f"{what}: {shell._why(e)}"}
     if not is_reading(at_close):
         return {"status": "at_close_unreadable",
                 "at_start": at_start, "note": at_close}

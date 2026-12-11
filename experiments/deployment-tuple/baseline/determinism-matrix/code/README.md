@@ -13,13 +13,15 @@ Spec's section 0, with a test holding that on the path the 2026-09-27 runs took 
 verdict, seed and turn is what it was before, the fields that move named: the declared
 seed and the device each load logged.
 
-**The harness's code stands in one-job files** in `confirm_cells_parts/`, split out of
-the one file on 2026-12-11 with its behaviour unchanged. `confirm_cells.py` holds the
-imports the parts share and runs each part, in the order its `PARTS` names, into its
-own namespace, so `import confirm_cells` answers every name it answered before. The
-parts are not modules: a test replaces a function on `confirm_cells`, and the harness
-calls the replacement only while every function's globals are that module's.
-`test_one_entry_point.py` holds that they are, part by part. One part per job:
+**The harness's code stands in one-job modules**, the package `confirm_cells_parts/`,
+split out of the one file on 2026-12-11 with its behaviour unchanged. `confirm_cells.py`
+presents them as one module: every name a part defines reads and sets through it, a
+read answering the part's current object and a write rebinding the name in the part,
+so `import confirm_cells` answers every name it answered before and a test's
+replacement, `base.admin = fake`, is the one every caller meets. A part reaches another
+part's names through that part's module, `shell.sh`, and never imports one by name,
+since a replacement would not reach the copy. `test_one_entry_point.py` holds both
+rules, part by part. One part per job:
 
 | Part | Its one job |
 | --- | --- |

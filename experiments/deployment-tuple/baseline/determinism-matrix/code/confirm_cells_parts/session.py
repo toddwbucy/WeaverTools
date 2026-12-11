@@ -1,10 +1,16 @@
 """The one session verification, `verify_session`: serve, unload fully,
 reload, reissue from the record and compare.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+import hashlib
+import json
+
+from . import admin_driving, compare, devices, load_holds, trace
+from . import declaration as declaration_part
 
 
 # The verdict of a session an interrupt cut short, on which both loops stop.
@@ -36,7 +42,7 @@ def verify_session(cfg, texts, rec, declared_seed, declaration_sha,
     is the fault `interrupted`, on which the caller's loop stops. The agent
     is unloaded whichever way it leaves, and a raise from that unload is
     recorded the same way."""
-    step = step or (lambda verb: admin(cfg, verb))
+    step = step or (lambda verb: admin_driving.admin(cfg, verb))
     log = log or (lambda m: None)
     pairs = []
     evidence = {"source_events": [], "replay_events": [], "source_read": None, "replay_read": None}
@@ -51,13 +57,13 @@ def verify_session(cfg, texts, rec, declared_seed, declaration_sha,
         by its own unit invocation, the engine's lines read from the worker's
         log after the size it had before the verb. Its declaration and loop
         are held once the half's closes name its run."""
-        offset = log_offset(cfg)
+        offset = devices.log_offset(cfg)
         loaded = step("load")
-        if not admin_answered(loaded, states=("idle",)):
-            return f"{'load' if half == 'source' else 'reload'} refused: {canonical(loaded)}"
-        if not wait_socket(cfg):
+        if not admin_driving.admin_answered(loaded, states=("idle",)):
+            return f"{'load' if half == 'source' else 'reload'} refused: {declaration_part.canonical(loaded)}"
+        if not admin_driving.wait_socket(cfg):
             return "gate socket never stood" if half == "source" else "gate socket never stood after reload"
-        seen, invocation = load_devices(cfg, since=offset)
+        seen, invocation = devices.load_devices(cfg, since=offset)
         evidence[f"{half}_read"] = seen
         log(f"{half} devices: {json.dumps(seen)}")
         if invocation is None:
@@ -73,10 +79,10 @@ def verify_session(cfg, texts, rec, declared_seed, declaration_sha,
         before any comparison, so true cannot stand for 1."""
         seeds = []
         for t in turns:
-            value = pointer(t["payload"]["model.request"], "/sampling/seed")
+            value = compare.pointer(t["payload"]["model.request"], "/sampling/seed")
             if value is not None:
                 try:
-                    recorded_seed(value, f"the {half} {t['turn']} recorded seed")
+                    declaration_part.recorded_seed(value, f"the {half} {t['turn']} recorded seed")
                 except ValueError as e:
                     return value, str(e)
             if value not in seeds:
@@ -98,8 +104,8 @@ def verify_session(cfg, texts, rec, declared_seed, declaration_sha,
         # Whatever held the device before this session: nothing resident is
         # as good as unloaded here, and anything else is not a clean start.
         opened = step("unload")
-        if not admin_answered(opened, states=("unloaded",), refusals=("no_residency",)):
-            return fault(f"the opening unload was refused: {canonical(opened)}")
+        if not admin_driving.admin_answered(opened, states=("unloaded",), refusals=("no_residency",)):
+            return fault(f"the opening unload was refused: {declaration_part.canonical(opened)}")
         held = hold_load("source")
         if isinstance(held, str):
             return fault(held)
@@ -108,7 +114,7 @@ def verify_session(cfg, texts, rec, declared_seed, declaration_sha,
         log("serving the source turns")
         source_runs = []
         for text in texts:
-            close = gate_turn(cfg, text, timeout=turn_timeout)
+            close = admin_driving.gate_turn(cfg, text, timeout=turn_timeout)
             if close.get("kind") != "answered":
                 return fault(f"source turn not answered: {close.get('kind')}")
             source_runs.append(close.get("run"))
@@ -116,15 +122,15 @@ def verify_session(cfg, texts, rec, declared_seed, declaration_sha,
         # whichever is newest, which the previous session's run can satisfy.
         # A run is named by a string, as the trace names it: anything else
         # names no run, and a set would take 1 and true for one.
-        if not all(run_named(r) for r in source_runs) or len(set(source_runs)) != 1:
+        if not all(trace.run_named(r) for r in source_runs) or len(set(source_runs)) != 1:
             return fault("the source turns did not share one run")
         source_run = source_runs[0]
         rec["source_run"] = source_run
         # The load held by its run, the one the closes name, never by
         # whichever load event the sink wrote next.
-        if not load_held(cfg, source_run, declaration_sha, "source", rec, log):
+        if not load_holds.load_held(cfg, source_run, declaration_sha, "source", rec, log):
             return fault(rec["verdict"])
-        source_turns, evidence["source_events"] = await_turns(cfg["trace"], len(texts), source_run)
+        source_turns, evidence["source_events"] = trace.await_turns(cfg["trace"], len(texts), source_run)
         if len(source_turns) != len(texts):
             return fault(f"expected {len(texts)} source turns, found {len(source_turns)}")
         broken = next((st for st in source_turns if st["incomplete"]), None)
@@ -150,8 +156,8 @@ def verify_session(cfg, texts, rec, declared_seed, declaration_sha,
 
         # Unloaded fully, Spec section 3 step 3, or the reload is not cold.
         between = step("unload")
-        if not admin_answered(between, states=("unloaded",)):
-            return fault(f"the unload between the halves was refused: {canonical(between)}")
+        if not admin_driving.admin_answered(between, states=("unloaded",)):
+            return fault(f"the unload between the halves was refused: {declaration_part.canonical(between)}")
         held = hold_load("replay")
         if isinstance(held, str):
             return fault(held)
@@ -172,18 +178,18 @@ def verify_session(cfg, texts, rec, declared_seed, declaration_sha,
         log("reissuing from the record")
         runs_seen = []
         for st in source_turns:
-            close = gate_turn(cfg, st["text"], timeout=turn_timeout)
+            close = admin_driving.gate_turn(cfg, st["text"], timeout=turn_timeout)
             if close.get("kind") != "answered":
                 return fault(f"reissue {st['turn']} closed {close.get('kind')}")
             runs_seen.append(close.get("run"))
-        if (not all(run_named(r) for r in runs_seen) or len(set(runs_seen)) != 1
+        if (not all(trace.run_named(r) for r in runs_seen) or len(set(runs_seen)) != 1
                 or runs_seen[0] == source_run):
             return fault("reissues did not land in one fresh run")
         replay_run = runs_seen[0]
         rec["replay_run"] = replay_run
-        if not load_held(cfg, replay_run, declaration_sha, "replay", rec, log):
+        if not load_holds.load_held(cfg, replay_run, declaration_sha, "replay", rec, log):
             return fault(rec["verdict"])
-        replay_all, evidence["replay_events"] = await_turns(cfg["trace"], len(source_turns), replay_run)
+        replay_all, evidence["replay_events"] = trace.await_turns(cfg["trace"], len(source_turns), replay_run)
         if not replay_all:
             return fault(f"the closes named run {replay_run}, absent from the trace")
         # A short replay read is the sink one turn behind, not the model, and
@@ -216,8 +222,8 @@ def verify_session(cfg, texts, rec, declared_seed, declaration_sha,
             # a check either side carries no value for.
             if rt is None:
                 return fault(f"the replay carries no {st['turn']}")
-            checks = compare_turn(st, rt)
-            why = unobserved(checks)
+            checks = compare.compare_turn(st, rt)
+            why = compare.unobserved(checks)
             if why:
                 return fault(f"{st['turn']}: {why}")
             pairs.append((st, rt, checks))
@@ -243,8 +249,8 @@ def verify_session(cfg, texts, rec, declared_seed, declaration_sha,
         said = None
         try:
             closed = step("unload")
-            if not admin_answered(closed, states=("unloaded",)):
-                said = f"the closing unload was refused: {canonical(closed)}"
+            if not admin_driving.admin_answered(closed, states=("unloaded",)):
+                said = f"the closing unload was refused: {declaration_part.canonical(closed)}"
         except KeyboardInterrupt:
             rec["verdict"] = INTERRUPTED
             log(f"{INTERRUPTED} at the closing unload")

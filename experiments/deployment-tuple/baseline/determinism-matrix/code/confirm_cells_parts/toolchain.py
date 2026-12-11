@@ -1,10 +1,12 @@
 """The Rust toolchain in force at the repository the stack was built from,
 with what runs the SPU beside it.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+from . import admin_config, python_spu, shell
 
 
 def toolchain(cfg, spu=None):
@@ -39,11 +41,11 @@ def toolchain(cfg, spu=None):
         # saying the pin was not applied.
         return {"unreadable": "the config names no repo, so the pin's"
                               " directory is unknown"}
-    version = sh(["rustc", "--version"], cwd=repo)
+    version = shell.sh(["rustc", "--version"], cwd=repo)
     if version.returncode != 0:
         return {"unreadable": f"rustc exit {version.returncode} at {repo}: "
                               f"{version.stderr.strip()[:200]}"}
-    active = sh(["rustup", "show", "active-toolchain"], cwd=repo)
+    active = shell.sh(["rustup", "show", "active-toolchain"], cwd=repo)
     out = {"rustc": version.stdout.strip()}
     # The toolchain marker is the part that distinguishes a pin in force from
     # a box default, so its absence is named rather than left as a bare null.
@@ -76,5 +78,5 @@ def toolchain(cfg, spu=None):
             said = active.stderr.strip()[:200]
             out["active_toolchain"] = {"unreadable":
                 f"rustup exit {active.returncode}" + (f": {said}" if said else "")}
-    out["spu"] = _spu_runtime(cfg, (spu if spu is not None else _resolve_spu(cfg))[0])
+    out["spu"] = python_spu._spu_runtime(cfg, (spu if spu is not None else admin_config._resolve_spu(cfg))[0])
     return out

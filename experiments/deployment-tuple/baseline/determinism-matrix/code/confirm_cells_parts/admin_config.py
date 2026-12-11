@@ -2,10 +2,17 @@
 `admin_config`, judged whole, each file by admin's class for it, and the
 SPU the root names.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+import math
+import os
+import re
+import time
+
+from . import shell
 
 
 def spu_binary(cfg):
@@ -162,12 +169,12 @@ def _read_admin(directory, name):
             return None, f"{path}: absent, and admin requires it"
         return None, None
     except OSError as e:
-        return None, f"{path}: {_why(e)}"
+        return None, f"{path}: {shell._why(e)}"
     try:
         with open(path, encoding="utf-8") as f:
             return f.read(), None
     except (OSError, UnicodeDecodeError) as e:
-        return None, f"{path}: {_why(e)}"
+        return None, f"{path}: {shell._why(e)}"
 
 
 _WS = "\t\n\x0b\x0c\r \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000"

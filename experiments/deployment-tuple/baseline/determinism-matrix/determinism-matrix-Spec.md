@@ -32,10 +32,11 @@ the declaration's own, and the device each session's loads logged. A run from th
 directory is the same instrument as the two thinkpad runs of 2026-09-27, made from
 `d04da2a`. The deposits before them ran earlier revisions of the matrix, and each names
 its own by sha256 where its box facts record one. The harness's code stands in
-one-job files in `code/confirm_cells_parts/`, split out of the one file on 2026-12-11
-with its behaviour unchanged: `confirm_cells.py` runs each part into its own namespace,
-so the module answers every name it answered before and a test's replacement of one of
-its functions is the one the harness calls. The files keep their own docstrings and
+one-job modules, the package `code/confirm_cells_parts/`, split out of the one file on
+2026-12-11 with its behaviour unchanged: `confirm_cells.py` presents them as one
+module, passing every name a part defines through to that part, so the module answers
+every name it answered before and a test's replacement of one of its functions is the
+one the harness calls. The files keep their own docstrings and
 comments, and this document restates only what a reader needs to hold a result
 against.
 

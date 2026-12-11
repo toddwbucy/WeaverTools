@@ -2,10 +2,12 @@
 `CHECKS`, each read through a sentinel so that absence is never a value,
 and a turn's wall time.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+from . import declaration
 
 
 # Pinned across every box and every cell. Do not edit per box.
@@ -49,7 +51,7 @@ def compare_turn(src, rep):
         b = pointer(rep["payload"][kind], ptr, ABSENT)
         absent = [side for side, v in (("source", a), ("replay", b))
                   if v is ABSENT or v is None]
-        check = {"check": name, "match": not absent and canonical(a) == canonical(b)}
+        check = {"check": name, "match": not absent and declaration.canonical(a) == declaration.canonical(b)}
         if absent:
             check["absent"] = absent
         out.append(check)

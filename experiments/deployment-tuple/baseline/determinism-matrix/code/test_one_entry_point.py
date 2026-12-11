@@ -1,8 +1,9 @@
 """One entry point: the cross-precision cells are the matrix's `--cells`
 mode, one main, one session loop and one exit, the sessions it runs being
 data (#716, on the operator's ruling of 2026-09-27). The harness's code stands
-in parts that `confirm_cells.py` runs into its own namespace (2026-12-11), so
-the source this reads is the module's and every part's.
+in the modules of `confirm_cells_parts/`, which `confirm_cells.py` presents as
+one module (2026-12-11), so the source this reads is the module's and every
+part's, and the names it passes through are held here too.
 
 Run with `python3 test_one_entry_point.py` or under pytest.
 """
@@ -24,12 +25,6 @@ from test_round_nine import TWO_CELLS, agent_fakes  # noqa: E402
 base = dm.base
 
 
-def part_path(part):
-    """A part's path as `confirm_cells.py` compiles it, so a function's
-    `co_filename` names it."""
-    return os.path.join(os.path.dirname(os.path.abspath(base.__file__)), "confirm_cells_parts", part)
-
-
 def test_the_harness_has_no_entry_point_of_its_own():
     # Perturbation: put a main, a session function or a CLI back into
     # confirm_cells or into any of its parts, and this names it.
@@ -37,30 +32,88 @@ def test_the_harness_has_no_entry_point_of_its_own():
         assert not hasattr(base, gone), gone
     assert "__main__" not in inspect.getsource(base)
     for part in base.PARTS:
-        with open(part_path(part), encoding="utf-8") as fh:
-            assert "__main__" not in fh.read(), part
+        assert "__main__" not in inspect.getsource(part), part.__name__
 
 
-def test_every_part_runs_in_the_harness_namespace():
-    # The tests replace a function on confirm_cells and hold that the
-    # harness then calls the replacement, which is true only while every
-    # function a part defines finds its neighbours in confirm_cells's own
-    # globals. Perturbation: import a part as a module of its own and bind
-    # its names on confirm_cells, and this names the first function whose
-    # globals are the part's.
+def defined(part):
+    """The names a part binds at its top level: its functions, its classes
+    and its constants."""
+    names = set()
+    for node in ast.parse(inspect.getsource(part)).body:
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign):
+            for target in node.targets:
+                names |= {n.id for n in ast.walk(target) if isinstance(n, ast.Name)}
+    return names
+
+
+def test_no_part_takes_a_name_from_another_part():
+    # A part reaches another part's names through that part's module,
+    # `shell.sh`, read when the call is made. A replacement set on
+    # confirm_cells rebinds the name in its part, so a name imported by name,
+    # or copied from another part's module as the part loads, is one no
+    # replacement reaches. Perturbation: import a function from another part
+    # by name, or bind one at a part's top level, and this names the part.
+    parts = {p.__name__.rsplit(".", 1)[1] for p in base.PARTS}
     for part in base.PARTS:
-        path = part_path(part)
-        with open(path, encoding="utf-8") as fh:
-            tree = ast.parse(fh.read())
-        defined = [n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
-        assert defined, part
-        for name in defined:
-            value = getattr(base, name)
-            if isinstance(value, type):
-                assert value.__module__ == base.__name__, (part, name, value.__module__)
-            else:
-                assert value.__globals__ is vars(base), (part, name, value.__module__)
-                assert value.__code__.co_filename == path, (part, name, value.__code__.co_filename)
+        tree = ast.parse(inspect.getsource(part))
+        modules = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                if node.level == 0:
+                    assert not node.module.startswith("confirm_cells"), (part.__name__, ast.unparse(node))
+                    continue
+                assert node.level == 1 and node.module is None, (part.__name__, ast.unparse(node))
+                for alias in node.names:
+                    assert alias.name in parts, (part.__name__, ast.unparse(node))
+                    modules.add(alias.asname or alias.name)
+            elif isinstance(node, ast.Import):
+                for alias in node.names:
+                    assert not alias.name.startswith("confirm_cells"), (part.__name__, ast.unparse(node))
+        # What runs as the part loads, its top-level statements, its class
+        # bodies, its defaults and its decorators, reads no other part.
+        read = []
+
+        def loading(node):
+            if isinstance(node, (ast.FunctionDef, ast.Lambda)):
+                for default in node.args.defaults + node.args.kw_defaults:
+                    if default is not None:
+                        loading(default)
+                for decorator in getattr(node, "decorator_list", []):
+                    loading(decorator)
+                return
+            if isinstance(node, ast.Name) and node.id in modules:
+                read.append(node.id)
+            for child in ast.iter_child_nodes(node):
+                loading(child)
+        for node in tree.body:
+            loading(node)
+        assert not read, (part.__name__, read)
+
+
+def test_every_name_passes_through_to_its_part():
+    # confirm_cells binds no part's name itself: a read answers the defining
+    # part's current object, and a write rebinds the name in that part.
+    # Perturbation: bind a part's name on confirm_cells, or drop the setter
+    # that passes a write through, and this names it.
+    seen, sentinel = set(), object()
+    for part in base.PARTS:
+        names = defined(part)
+        assert names, part.__name__
+        for name in sorted(names):
+            assert name not in seen, (part.__name__, name)
+            seen.add(name)
+            assert name not in vars(base), (part.__name__, name)
+            assert name in dir(base), (part.__name__, name)
+            real = getattr(part, name)
+            assert getattr(base, name) is real, (part.__name__, name)
+            setattr(base, name, sentinel)
+            try:
+                assert getattr(part, name) is sentinel and getattr(base, name) is sentinel, (part.__name__, name)
+            finally:
+                setattr(base, name, real)
+            assert getattr(part, name) is real, (part.__name__, name)
 
 
 def test_the_matrix_has_one_session_loop():

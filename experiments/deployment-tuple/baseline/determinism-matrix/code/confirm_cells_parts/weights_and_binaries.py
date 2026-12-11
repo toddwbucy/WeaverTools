@@ -2,10 +2,16 @@
 file or a directory, and the worker, SPU and gate that admin's
 configuration names.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+import hashlib
+import os
+import stat
+
+from . import admin_config, shell
 
 
 def _sha256(path):
@@ -79,7 +85,7 @@ def weights(paths):
                 else:
                     out[key] = {"path": path, "sha256": _sha256(path)}
             except OSError as e:
-                out[key] = {"path": path, "unreadable": _why(e)}
+                out[key] = {"path": path, "unreadable": shell._why(e)}
         return out
     return read
 
@@ -113,13 +119,13 @@ def weaver_binaries(cfg, spu=None):
         # differs, which is what this field exists to compare.
         source = None
         if key == "spu-binary":
-            path, source = spu if spu is not None else _resolve_spu(cfg)
+            path, source = spu if spu is not None else admin_config._resolve_spu(cfg)
             if path is None:
                 out[key] = {"path": None, "sha256": None, "unreadable": source}
                 continue
         else:
             # The agent's root, as `_resolve_spu` reads it.
-            directory, why = _admin_root(cfg)
+            directory, why = admin_config._admin_root(cfg)
             if why is not None:
                 # Not a bare relative name read against this process's cwd:
                 # `_resolve_spu` and `toolchain` both refuse rather than
@@ -128,12 +134,12 @@ def weaver_binaries(cfg, spu=None):
                 out[key] = {"path": None, "sha256": None, "unreadable": why}
                 continue
             stated = os.path.join(directory, key)
-            text, why = _read_admin(directory, key)
+            text, why = admin_config._read_admin(directory, key)
             if why is not None or text is None:
                 out[key] = {"path": None, "sha256": None,
                             "unreadable": why or f"{stated}: absent"}
                 continue
-            path = _trim(text)
+            path = admin_config._trim(text)
             # An empty config file is an unset value, not a binary at the
             # empty path, and `_sha256("")` would report it as a missing file.
             if not path:

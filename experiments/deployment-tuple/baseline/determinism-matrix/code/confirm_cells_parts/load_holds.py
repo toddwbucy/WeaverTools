@@ -1,10 +1,16 @@
 """Holding each load to the session's loop, declaration and SPU, read from
 the load event of the run the half's gate closes named.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+import json
+import os
+import time
+
+from . import trace
 
 
 def assert_loop(cfg, event, run):
@@ -94,11 +100,11 @@ def load_held(cfg, run, declaration_sha, half, rec, log=None, timeout=15.0):
     if cfg.get("loop_sha256") is None and declaration_sha is None and spu is None:
         return True
     end, delay = time.time() + timeout, 0.02
-    event = run_load(cfg["trace"], run)
+    event = trace.run_load(cfg["trace"], run)
     while event is None and time.time() < end:
         time.sleep(delay)
         delay = min(delay * 1.5, 1.0)
-        event = run_load(cfg["trace"], run)
+        event = trace.run_load(cfg["trace"], run)
     refused = assert_loop(cfg, event, run)
     if refused:
         loop_refusal(rec, refused, half, log or (lambda m: None))

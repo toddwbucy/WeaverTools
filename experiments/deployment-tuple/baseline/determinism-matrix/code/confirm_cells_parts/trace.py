@@ -1,10 +1,16 @@
 """Reading the trace: runs by name from its tail, the load event of a run,
 and a run's turns, awaited and cut whole.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+import json
+import os
+import time
+
+from . import declaration
 
 
 def run_named(value):
@@ -180,7 +186,7 @@ def cut_turns(events):
         # Keyed by canonical JSON rather than by the value, so 1 and true
         # stay two turns, and a kind that is not a string is no kind (#716
         # round nine).
-        key = canonical(t)
+        key = declaration.canonical(t)
         if key not in by:
             by[key], names[key] = {}, t
             order.append(key)
@@ -214,7 +220,7 @@ def cut_turns(events):
         # replay. Callers wait on complete turns and refuse incomplete ones.
         incomplete = []
         if not (isinstance(t, str) and t):
-            incomplete.append(f"the turn id {canonical(t)} is not a string")
+            incomplete.append(f"the turn id {declaration.canonical(t)} is not a string")
         if request_shape:
             incomplete.append(request_shape)
         elif text is None:

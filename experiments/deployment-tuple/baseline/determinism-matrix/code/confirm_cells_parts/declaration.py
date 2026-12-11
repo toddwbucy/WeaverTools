@@ -1,12 +1,18 @@
 """The agent's declaration, read as TOML 1.0: its one seed and its one
 artifact taken at their paths, one value rewritten in place with every
-other byte kept, the domains a seed is held to, and the canonical JSON a
-record value is compared by.
+other byte kept, the domains a seed and a path the stack resolves are held
+to, and the canonical JSON a record value is compared by.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+import copy
+import json
+import os
+import re
+import tomllib
 
 
 # **The declaration is read as the TOML document it is** (#716 round five,
@@ -292,6 +298,14 @@ def rewrite_site(declaration, path, value, text, what):
         raise ValueError(f"the rewritten declaration does not read back {what} {value!r}"
                          " with the rest of the document unchanged")
     return swapped
+
+
+def stack_path(path, what):
+    """`path` where it is absolute, or the refusal naming it."""
+    if not isinstance(path, str) or not os.path.isabs(path):
+        raise ValueError(f"the {what} {path!r} is not an absolute path, and the stack"
+                         " resolves a relative one against its own directory")
+    return path
 
 
 def declared_artifact(declaration):

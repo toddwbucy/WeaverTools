@@ -3,10 +3,19 @@ refuses, the cells, every file the run opens and the stack's opening
 readings, each checked before the run writes anything, and the outputs
 already standing in an outdir.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+import hashlib
+import json
+import os
+import re
+import stat
+
+from . import (admin_config, declaration, engine_libraries, provenance_close, run_verdict,
+               shell, toolchain, weights_and_binaries)
 
 
 # The config keys a run reads, and the optional ones. A key is a value or
@@ -32,14 +41,6 @@ REFUSED_KEYS = {"spu_bin": "the admin launches the SPU its configuration names,"
 STACK_PATH_KEYS = ("trace", "gate_socket", "admin_config")
 
 
-def stack_path(path, what):
-    """`path` where it is absolute, or the refusal naming it."""
-    if not isinstance(path, str) or not os.path.isabs(path):
-        raise ValueError(f"the {what} {path!r} is not an absolute path, and the stack"
-                         " resolves a relative one against its own directory")
-    return path
-
-
 def config_values(cfg, required=CONFIG_KEYS):
     """Every required key a non-empty string, every optional key, where
     present, the same, and no refused key present, refused by name at
@@ -55,7 +56,7 @@ def config_values(cfg, required=CONFIG_KEYS):
             raise ValueError(f"the config's optional {key} {cfg[key]!r} is present and empty or not a string")
     for key in STACK_PATH_KEYS:
         if key in cfg:
-            stack_path(cfg[key], f"config's {key}")
+            declaration.stack_path(cfg[key], f"config's {key}")
     return cfg
 
 
@@ -80,7 +81,7 @@ def read_config(path):
         with open(path) as f:
             cfg = json.load(f)
     except (OSError, ValueError) as e:
-        raise ValueError(f"the config {path} cannot be read: {_why(e)}") from None
+        raise ValueError(f"the config {path} cannot be read: {shell._why(e)}") from None
     if not isinstance(cfg, dict):
         raise ValueError(f"the config {path} is not a JSON object")
     return cfg
@@ -107,7 +108,7 @@ def cells_values(cfg):
         raise ValueError(f"the config's cells {cells!r} is not a non-empty list")
     for c in cells:
         cell_values(c)
-        if SAFE_NAME.fullmatch(c["name"]) is None:
+        if declaration.SAFE_NAME.fullmatch(c["name"]) is None:
             raise ValueError(f"the cell name {c['name']!r} is not a plain name")
     names = [c["name"] for c in cells]
     repeated = sorted({n for n in names if names.count(n) > 1})
@@ -124,7 +125,7 @@ def openable(path, what, mode="rb"):
         with open(path, mode):
             pass
     except OSError as e:
-        raise ValueError(f"the {what} {path} cannot be opened: {_why(e)}") from None
+        raise ValueError(f"the {what} {path} cannot be opened: {shell._why(e)}") from None
 
 
 def run_files(cfg, rewrites):
@@ -145,14 +146,14 @@ def run_files(cfg, rewrites):
     try:
         st = os.stat(cfg["admin_bin"])
     except OSError as e:
-        raise ValueError(f"the config's admin_bin {cfg['admin_bin']} cannot be read: {_why(e)}") from None
+        raise ValueError(f"the config's admin_bin {cfg['admin_bin']} cannot be read: {shell._why(e)}") from None
     if not stat.S_ISREG(st.st_mode) or not st.st_mode & 0o111:
         raise ValueError(f"the config's admin_bin {cfg['admin_bin']} is not an executable file")
     if not os.path.isdir(cfg["repo"]):
         raise ValueError(f"the config's repo {cfg['repo']} is not a directory")
     with open(decl, "rb") as f:
         held = f.read()
-    declaration_document(held.decode("utf-8", "replace"), f"declaration {decl}")
+    declaration.declaration_document(held.decode("utf-8", "replace"), f"declaration {decl}")
     return held
 
 
@@ -160,7 +161,7 @@ def held_declaration(cfg, held):
     """The declaration on disk is still the bytes the run read at preflight,
     or the refusal (#716 round eleven). The run keeps what it read and holds
     the disk to it, never re-reading and trusting the file."""
-    if _sha256(cfg["declaration"]) != hashlib.sha256(held).hexdigest():
+    if weights_and_binaries._sha256(cfg["declaration"]) != hashlib.sha256(held).hexdigest():
         raise ValueError(f"the declaration {cfg['declaration']} changed on disk after the"
                          " run read it at preflight")
 
@@ -173,14 +174,14 @@ def opening_readings(cfg):
     the SPU and each library it links. A reading the exit could never count
     held, one that is not a reading or that resolved a binary by a guess, is
     refused by name."""
-    spu = _resolve_spu(cfg)
-    readings = {"engine_libraries": engine_libraries(cfg, spu),
-                "weaver_binaries": weaver_binaries(cfg, spu),
-                "toolchain": toolchain(cfg, spu)}
+    spu = admin_config._resolve_spu(cfg)
+    readings = {"engine_libraries": engine_libraries.engine_libraries(cfg, spu),
+                "weaver_binaries": weights_and_binaries.weaver_binaries(cfg, spu),
+                "toolchain": toolchain.toolchain(cfg, spu)}
     for field, reading in readings.items():
-        if not is_reading(reading):
+        if not provenance_close.is_reading(reading):
             raise ValueError(f"the opening {field} is not a reading: {json.dumps(reading)}")
-        if guessed(reading):
+        if run_verdict.guessed(reading):
             raise ValueError(f"the opening {field} resolved a binary by a guess,"
                              f" which the exit never counts held: {json.dumps(reading)}")
     return readings

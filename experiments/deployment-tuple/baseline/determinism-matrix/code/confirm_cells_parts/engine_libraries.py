@@ -1,10 +1,15 @@
 """The engine libraries the SPU computes with, by sha256: the libraries
 `ldd` names for a binary SPU, and the Python SPU's prefix for a zipapp.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+import hashlib
+import re
+
+from . import admin_config, python_spu, shell
 
 
 # **The libraries the decode math runs in**: llama.cpp's, and the CUDA
@@ -34,23 +39,23 @@ def engine_libraries(cfg, spu=None):
     read as "recorded, nothing to record", which is the same silent absence
     the `device` retirement exists to end.
     """
-    spu = (spu[0] if spu is not None else spu_binary(cfg))
+    spu = (spu[0] if spu is not None else admin_config.spu_binary(cfg))
     if spu is None:
         return {"unreadable": "the config names no route to the SPU binary"}
     # `os.stat` and not `os.path.exists`, which reads a path this process may not
     # look at as absent on Python 3.14: nothing there and there-but-unreadable
     # are two findings and each names itself.
     try:
-        interpreter = _stat_spu(spu)
+        interpreter = python_spu._stat_spu(spu)
     except FileNotFoundError:
         return {"unreadable": f"no SPU binary at {spu}"}
     except OSError as e:
-        return {"unreadable": f"the SPU binary at {spu} does not stat: {_why(e)}"}
+        return {"unreadable": f"the SPU binary at {spu} does not stat: {shell._why(e)}"}
     except ValueError as e:
-        return {"unreadable": _why(e)}
+        return {"unreadable": shell._why(e)}
     if interpreter is not None:
-        return _python_engine(cfg, spu, interpreter)
-    r = sh(["ldd", spu])
+        return python_spu._python_engine(cfg, spu, interpreter)
+    r = shell.sh(["ldd", spu])
     if r.returncode != 0:
         return {"unreadable": f"ldd exit {r.returncode} on {spu}: "
                               f"{r.stderr.strip()[:200]}"}
@@ -85,7 +90,7 @@ def engine_libraries(cfg, spu=None):
                     h.update(chunk)
             out[name] = {"path": path, "sha256": h.hexdigest()}
         except OSError as e:
-            out[name] = {"path": path, "sha256": None, "unreadable": _why(e)}
+            out[name] = {"path": path, "sha256": None, "unreadable": shell._why(e)}
     if not out:
         return {"unreadable": f"{spu} links no ggml, llama or CUDA library"}
     return out

@@ -14,13 +14,15 @@ artifact at one precision per cell, is the matrix's `--cells` mode, with
 one main, one session loop and one exit, and the matrix's README gives the
 config.
 
-**Its code stands in one-job files**, the parts in `confirm_cells_parts/`,
-which this file runs in order into its own namespace, `PARTS` naming them
-(2026-12-11). This file holds only the imports the parts share and the
-loop that runs them.
+**Its code stands in one-job modules**, the package `confirm_cells_parts/`
+(2026-12-11), and this module presents them as one. Every name a part
+defines reads and sets here as if it stood here: a read answers the part's
+current object, and a write rebinds the name in the part, so a replacement
+a test sets here is the one every caller meets.
 """
 import copy
 import hashlib
+import importlib
 import json
 import math
 import os
@@ -31,40 +33,71 @@ import subprocess
 import sys
 import time
 import tomllib
+import types
 
-# **The parts run in this module's namespace and are not imported as modules
-# of their own.** A test replaces a function on this module, `base.sh` or
-# `base.admin`, and every function of the harness must then call the
-# replacement. A function defined in a module of its own finds its
-# neighbours in that module's globals, where a replacement set here never
-# lands, and a test could pass on a fake that nothing called. Run here, every
-# function's globals are this module's, as when the harness was one file,
-# which `test_one_entry_point.py` holds part by part. `PARTS` keeps the
-# order of that file.
-PARTS = (
-    "compare.py",
-    "shell.py",
-    "devices.py",
-    "declaration.py",
-    "config.py",
-    "admin_config.py",
-    "provenance_close.py",
-    "weights_and_binaries.py",
-    "toolchain.py",
-    "python_spu.py",
-    "engine_libraries.py",
-    "admin_driving.py",
-    "trace.py",
-    "load_holds.py",
-    "session.py",
-    "run_verdict.py",
-)
-_doc = __doc__
+# The parts, in the order of the one file they were split from, kept only in
+# this tuple: a part bound here under its own name would stand in front of the
+# function of that name, `toolchain` or `run_verdict`.
+PARTS = tuple(importlib.import_module(f"confirm_cells_parts.{name}") for name in (
+    "compare",
+    "shell",
+    "devices",
+    "declaration",
+    "config",
+    "admin_config",
+    "provenance_close",
+    "weights_and_binaries",
+    "toolchain",
+    "python_spu",
+    "engine_libraries",
+    "admin_driving",
+    "trace",
+    "load_holds",
+    "session",
+    "run_verdict",
+))
+
+# **Each name a part defines, and the part that defines it**, every name but
+# the modules a part imports. A part reaches another's names through its
+# module, so a name two parts bind is a copy, which no replacement set here
+# would reach, and it is refused at import by name.
+_HOME = {}
 for _part in PARTS:
-    _path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "confirm_cells_parts", _part)
-    with open(_path, encoding="utf-8") as _fh:
-        exec(compile(_fh.read(), _path, "exec"), globals())
-# A part's docstring stands as this module's when the part runs, so the
-# module's own is put back.
-__doc__ = _doc
-del _doc, _part, _path, _fh
+    for _name, _value in vars(_part).items():
+        if _name.startswith("__") or isinstance(_value, types.ModuleType):
+            continue
+        if _name in _HOME:
+            raise ImportError(f"{_name} is bound by both {_HOME[_name].__name__} and {_part.__name__}")
+        _HOME[_name] = _part
+del _part, _name, _value
+
+
+class _Front(types.ModuleType):
+    """This module, passing every name a part defines through to the part.
+
+    **A read answers the part's current binding, and a write rebinds it in
+    the part**, so `base.admin = fake` replaces `admin_driving.admin` and
+    every caller, in that part or another, meets the fake. A name no part
+    defines reads and sets on this module itself, as any module's does: the
+    stdlib modules imported above, and a name a caller adds."""
+
+    def __getattr__(self, name):
+        # Reached only for a name this module does not bind itself, which
+        # every part's name is.
+        home = _HOME.get(name)
+        if home is None:
+            raise AttributeError(f"module {self.__name__!r} has no attribute {name!r}")
+        return getattr(home, name)
+
+    def __setattr__(self, name, value):
+        home = _HOME.get(name)
+        if home is None:
+            super().__setattr__(name, value)
+        else:
+            setattr(home, name, value)
+
+    def __dir__(self):
+        return sorted(set(super().__dir__()) | set(_HOME))
+
+
+sys.modules[__name__].__class__ = _Front

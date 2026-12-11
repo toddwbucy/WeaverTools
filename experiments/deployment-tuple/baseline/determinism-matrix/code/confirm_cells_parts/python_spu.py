@@ -1,10 +1,16 @@
 """What kind the SPU is and, for a Python SPU, what runs it: its
 interpreter, the lock its prefix is held to and the prefix's digest.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+import os
+import re
+import sys
+
+from . import shell, weights_and_binaries
 
 
 def _said_or_unreadable(result, what):
@@ -87,19 +93,19 @@ def _installed_lock(files, interpreter):
     refused rather than recorded under bytes the check never read."""
     lock = files["lock"]
     try:
-        before = _sha256(lock)
+        before = weights_and_binaries._sha256(lock)
     except OSError as e:
-        return {"path": lock, "sha256": None, "unreadable": _why(e)}
-    held = sh([interpreter, "-I", "-B", files["installed_set"], lock])
+        return {"path": lock, "sha256": None, "unreadable": shell._why(e)}
+    held = shell.sh([interpreter, "-I", "-B", files["installed_set"], lock])
     if held.returncode != 0:
         said = (held.stdout + held.stderr).strip()[:300] or "nothing said"
         return {"path": lock, "sha256": None,
                 "unreadable": f"the installed set is not held to the lock,"
                               f" installed_set exit {held.returncode}: {said}"}
     try:
-        after = _sha256(lock)
+        after = weights_and_binaries._sha256(lock)
     except OSError as e:
-        return {"path": lock, "sha256": None, "unreadable": _why(e)}
+        return {"path": lock, "sha256": None, "unreadable": shell._why(e)}
     if after != before:
         return {"path": lock, "sha256": None,
                 "unreadable": "the lock changed while the installed set was held to it"}
@@ -116,7 +122,7 @@ def _prefix_digest(files, prefix):
     kernel stack. The script exits non-zero on any error in its walk and on an
     empty tree, and its one line must name the prefix asked for, so a digest is
     never of nothing and never of another tree."""
-    r = sh([sys.executable, files["tree_digest"], prefix])
+    r = shell.sh([sys.executable, files["tree_digest"], prefix])
     if r.returncode != 0:
         said = r.stderr.strip()[:300] or "no stderr"
         return {"path": prefix, "sha256": None,
@@ -146,9 +152,9 @@ def _python_engine(cfg, spu, interpreter):
                               " and readers are unknown"}
     out = {}
     try:
-        out["zipapp"] = {"path": spu, "sha256": _sha256(spu)}
+        out["zipapp"] = {"path": spu, "sha256": weights_and_binaries._sha256(spu)}
     except OSError as e:
-        out["zipapp"] = {"path": spu, "sha256": None, "unreadable": _why(e)}
+        out["zipapp"] = {"path": spu, "sha256": None, "unreadable": shell._why(e)}
     out["requirements.lock"] = _installed_lock(files, interpreter)
     out["prefix"] = _prefix_digest(files, os.path.dirname(os.path.dirname(interpreter)))
     return out
@@ -165,17 +171,17 @@ def _spu_runtime(cfg, path):
     try:
         interpreter = _stat_spu(path)
     except (OSError, ValueError) as e:
-        return {"unreadable": f"the SPU at {path}: {_why(e)}"}
+        return {"unreadable": f"the SPU at {path}: {shell._why(e)}"}
     if interpreter is None:
         return {"kind": "binary"}
     files = _python_spu_files(cfg)
-    version = sh([interpreter, "-I", "-c", "import sys; print(sys.version)"])
+    version = shell.sh([interpreter, "-I", "-c", "import sys; print(sys.version)"])
     said = _said_or_unreadable(version, f"{interpreter} -I")
     if isinstance(said, dict):
         return said
     try:
-        lock = _sha256(files["lock"])
+        lock = weights_and_binaries._sha256(files["lock"])
     except OSError as e:
-        return {"unreadable": f"the lock: {_why(e)}"}
+        return {"unreadable": f"the lock: {shell._why(e)}"}
     return {"kind": "python", "interpreter": interpreter, "version": said,
             "lock_sha256": lock}

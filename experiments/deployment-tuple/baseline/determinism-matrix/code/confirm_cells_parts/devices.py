@@ -2,10 +2,17 @@
 the driver under the scope's invocation, and the engine's device lines in
 the worker's log, the cross-check.
 
-A part of `confirm_cells.py`, which runs it in that module's namespace:
-it is not a module to import, and the names it uses from the stdlib and
-from the other parts are bound there.
+A module of the harness, which `confirm_cells.py` presents as one module.
+It reaches another part's names through that part's module, never a
+copied name, so a replacement a test sets on `confirm_cells` is the one
+every caller meets.
 """
+import json
+import os
+import re
+import time
+
+from . import admin_config, shell
 
 
 DEVICE_LINE = re.compile(
@@ -42,7 +49,7 @@ def unit_invocation(cfg):
     load inside any slack. Empty while no load stands, and anything but 32
     hex digits is refused by name."""
     unit = agent_scope(cfg)
-    r = sh(["systemctl", "show", "-p", "InvocationID", "--value", unit])
+    r = shell.sh(["systemctl", "show", "-p", "InvocationID", "--value", unit])
     said = r.stdout.strip()
     if r.returncode != 0 or re.fullmatch(r"[0-9a-f]{32}", said) is None:
         return {"unreadable": f"the unit's invocation id reads {said!r}"
@@ -171,7 +178,7 @@ def unit_devices(cfg, invocation):
     unit = agent_scope(cfg)
     try:
         held_to("before")
-        r = sh(["systemctl", "show", "-p", "ControlGroup", "--value", unit])
+        r = shell.sh(["systemctl", "show", "-p", "ControlGroup", "--value", unit])
         group = r.stdout.strip()
         if r.returncode != 0 or not group.startswith("/"):
             raise ValueError(f"the unit's control group reads {group!r} (systemctl exit {r.returncode})")
@@ -179,12 +186,12 @@ def unit_devices(cfg, invocation):
         if not pids:
             raise ValueError(f"the unit's control group {group} holds no process")
         cards = {}
-        for uuid, name, bus in _csv(sh(["nvidia-smi", "--query-gpu=uuid,name,pci.bus_id",
+        for uuid, name, bus in _csv(shell.sh(["nvidia-smi", "--query-gpu=uuid,name,pci.bus_id",
                                         "--format=csv,noheader"]), "nvidia-smi --query-gpu", 3):
             if uuid in cards:
                 raise ValueError(f"nvidia-smi lists the card {uuid} twice")
             cards[uuid] = {"uuid": uuid, "name": name, "pci_bus_id": _bus_id(bus)}
-        apps = _csv(sh(["nvidia-smi", "--query-compute-apps=pid,gpu_uuid,gpu_bus_id",
+        apps = _csv(shell.sh(["nvidia-smi", "--query-compute-apps=pid,gpu_uuid,gpu_bus_id",
                         "--format=csv,noheader"]), "nvidia-smi --query-compute-apps", 3)
         held = {}
         for pid, uuid, bus in apps:
@@ -200,7 +207,7 @@ def unit_devices(cfg, invocation):
                              f" {len(apps)} compute processes on the box")
         held_to("after")
     except (OSError, ValueError) as e:
-        return {"unreadable": _why(e)}
+        return {"unreadable": shell._why(e)}
     return {"devices": sorted(held.values(), key=lambda d: d["pci_bus_id"])}
 
 
@@ -248,7 +255,7 @@ def load_devices(cfg, tries=15, pause=0.2, *, since=None):
         try:
             printed = sorted(_bus_id(d.get("pci_bus_id") or "") for d in seen["devices"])
         except ValueError as e:
-            return {"unreadable": f"the engine's device lines: {_why(e)}"}, invocation
+            return {"unreadable": f"the engine's device lines: {shell._why(e)}"}, invocation
         holding = sorted(d["pci_bus_id"] for d in held["devices"])
         if printed != holding:
             return {"unreadable": f"the engine's lines name the cards at {printed} and the unit's"
@@ -295,7 +302,7 @@ def log_offset(cfg):
     except FileNotFoundError:
         return 0
     except OSError as e:
-        return {"unreadable": f"{path}: {_why(e)}"}
+        return {"unreadable": f"{path}: {shell._why(e)}"}
 
 
 def worker_log(cfg):
@@ -305,13 +312,13 @@ def worker_log(cfg):
     territory the agent's root names, and the journal holds none of it. The
     operator reads it through the agent's access group, the log being the
     access group's (WeaverAgent #533 names the groups)."""
-    root, why = _admin_root(cfg)
+    root, why = admin_config._admin_root(cfg)
     if why is not None:
         return None, why
-    text, why = _read_admin(root, "territory")
+    text, why = admin_config._read_admin(root, "territory")
     if why is not None:
         return None, why
-    territory = _trim(text)
+    territory = admin_config._trim(text)
     stated = os.path.join(root, "territory")
     if not territory:
         return None, f"{stated} names no path"
@@ -364,7 +371,7 @@ def _device_groups(cfg, since):
                 if ENGINE_LINES.search(line):
                     lines.append(line)
     except OSError as e:
-        return {"unreadable": f"{path}: {_why(e)}"}
+        return {"unreadable": f"{path}: {shell._why(e)}"}
     groups, complete, current, done = [], [], None, False
     for line in lines:
         if LOAD_BOUNDARY.search(line):
