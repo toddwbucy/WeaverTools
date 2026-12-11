@@ -18,10 +18,12 @@ split out of the one file on 2026-12-11 with its behaviour unchanged. `confirm_c
 presents them as one module: every name a part defines reads and sets through it, a
 read answering the part's current object and a write rebinding the name in the part,
 so `import confirm_cells` answers every name it answered before and a test's
-replacement, `base.admin = fake`, is the one every caller meets. A part reaches another
-part's names through that part's module, `shell.sh`, and never imports one by name,
-since a replacement would not reach the copy. `test_one_entry_point.py` holds both
-rules, part by part. One part per job:
+replacement, `base.admin = fake`, is the one every caller meets. One rebinding is not
+passed through: a stdlib module set on `confirm_cells`, `base.os = fake` for example,
+does not reach the parts, since each part imports its own. No test sets one. A part
+reaches another part's names through that part's module, `shell.sh`, and never imports
+one by name, since a replacement would not reach the copy. `test_one_entry_point.py`
+holds both rules, part by part. One part per job:
 
 | Part | Its one job |
 | --- | --- |

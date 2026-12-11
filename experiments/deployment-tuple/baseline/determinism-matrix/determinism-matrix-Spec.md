@@ -36,7 +36,9 @@ one-job modules, the package `code/confirm_cells_parts/`, split out of the one f
 2026-12-11 with its behaviour unchanged: `confirm_cells.py` presents them as one
 module, passing every name a part defines through to that part, so the module answers
 every name it answered before and a test's replacement of one of its functions is the
-one the harness calls. The files keep their own docstrings and
+one the harness calls. One rebinding is not passed through: a stdlib module set on
+`confirm_cells.py`, `base.os = fake` for example, does not reach the parts, since each
+part imports its own. No test sets one. The files keep their own docstrings and
 comments, and this document restates only what a reader needs to hold a result
 against.
 
