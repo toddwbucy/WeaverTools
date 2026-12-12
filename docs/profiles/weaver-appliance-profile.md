@@ -180,6 +180,9 @@ section 2). Releases 1.0 to 4.0 carry neither.
 setup pages and the operator's addendum of the same day). The appliance's console goes
 straight to the setup script, which pairs the appliance with the console, runs the
 survey, and lays its disks, per section 3.5. It is phase 2's, and section 8 names it.
+Once Weaver Web's Confirm stands, it lays the agent with WeaverAgent's `create-agent.sh`
+and reports the outcome to Weaver Web in the form `weaver-laid/1`, stated in
+`weaver-laid-format.md` in this directory (the operator's approval of 2026-12-12).
 
 **The image does not update itself.** Automatic package updates and firmware updates are
 off. What the operator changes after boot is the operator's, per section 1.
