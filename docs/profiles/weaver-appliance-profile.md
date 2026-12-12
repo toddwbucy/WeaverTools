@@ -242,20 +242,21 @@ the state mount is required only where the declaration elects state. The same te
 refuses a load without it.
 
 **The agent's territory is `/var/lib/weaver-agent`, on the image's root.** The image is
-disposable. What the agent keeps is on the mounts. Phase 2 moves the agent's home, with
-the agent's folder inside it, onto the state drive at `/mnt/weaver/state/<agent-name>`
-(the operator's answers of 2026-11-16, recorded with the setup-pages rulings, items 15
-and 19), per section 8.
+disposable. What the agent keeps is on the mounts. Phase 2 lays the agent, its folder
+included, on the state drive (the operator's answers of 2026-11-16, recorded with the
+setup-pages rulings, items 15 and 19): `create-agent.sh` is changed to lay it wherever
+the setup script mounted the state drive (the operator's picks of 2026-12-12), per
+sections 3.5 and 8.
 
 **The automatic save point that the unload writes is in scope, on the state disk** (the
 operator's rulings of 2026-11-16 on the setup pages). It is the existing save point
 path, in the agent's folder, and no new persistent store. In releases 1.0 to 5.0 the
 agent's folder is in its territory on the image's root (above), so a save point written
 there outlives a restart of the virtual machine but not the image's replacement. It is
-on the state disk once phase 2 moves the agent's home, with the folder inside it,
-onto the state drive. The first agent "declares a store and keeps the system prompt"
-(ruling of 2026-11-16) and keeps that save point. Its test puts a prompt into state,
-loads, unloads, shuts the virtual machine down, restarts, reloads, and finds the prompt
+on the state disk once phase 2 lays the agent, with the folder inside it, on the state
+drive. The first agent "declares a store and keeps the system prompt" (ruling of
+2026-11-16) and keeps that save point. Its test puts a prompt into state, loads,
+unloads, shuts the virtual machine down, restarts, reloads, and finds the prompt
 restored. Save points that the operator manages stay out of scope. Section 8 names them
 as a later item.
 
@@ -297,8 +298,9 @@ beneath the addendum:
 approval of 2026-12-12). It reads the confirmed choices from the console, runs
 WeaverAgent's `create-agent.sh` with them, and reports the outcome in the form
 `weaver-laid/1` (`weaver-laid-format.md` in this directory). `create-agent.sh` makes the
-agent's own accounts and lays its territory on the state drive, where the setup script
-mounted it (the operator's picks of 2026-12-12, section 8).
+agent's own accounts. Today it lays the territory under the folder the box's stack
+record names, and phase 2 changes it to lay the territory wherever the setup script
+mounted the state drive (the operator's picks of 2026-12-12, section 8).
 
 The pairing step belongs to the connectors. The setup script and its drive setup are the
 image's, phase 2's, per section 8. In the rulings: "Every root act runs on the box at a

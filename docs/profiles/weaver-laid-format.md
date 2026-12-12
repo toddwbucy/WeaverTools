@@ -40,7 +40,7 @@ The report is one JSON object with these six members, each required.
 | `outcome` | string | `laid`, `admitted` or `refused`, below. |
 | `exit` | integer or `null` | `create-agent.sh`'s exit status, 0 to 255, a death by signal N written as 128 + N, as a shell writes it, or `null` where the setup script refused before it ran `create-agent.sh`. |
 | `lines` | array of strings | What explains the outcome, below. |
-| `agent_directory` | string or `null` | The folder `create-agent.sh` lays the agent's territory under, on the state drive where the setup script mounted it, as an absolute path, or `null` where the setup script refused before it named one. |
+| `agent_directory` | string or `null` | The folder `create-agent.sh` lays the agent's territory under, as an absolute path: the state drive's mount where `create-agent.sh` lays the agent there (the appliance profile, section 3.5), or `null` where the setup script refused before it named one. |
 
 **`outcome`.** Three values, so an agent this run admitted never reads as refused.
 **This run admitted the agent** where the agent's config root was absent before the
@@ -51,9 +51,9 @@ script names to `create-agent.sh` in `WEAVER_ADMIN_CONFIG`, by default
 setup script tells admission that way alone, never by `create-agent.sh`'s words, so a
 root an earlier run laid never counts as this run's. It holds one lock of its own,
 exclusive, from the look before to the look after, so no other run of it lays the root
-between the two looks. The lock covers the setup script's own runs alone: a
-`create-agent.sh` run by another hand between the two looks is outside it, and the
-appliance's console runs the setup script and nothing else until the laying is reported.
+between the two looks. The lock covers the setup script's own runs alone. A
+`create-agent.sh` run by another hand between the two looks, over the operator's SSH
+door for one, is outside it, and a laying it makes there can be reported as this run's.
 
 - `laid`: this run admitted the agent and `create-agent.sh` exited 0. The agent stands
   whole.
@@ -160,19 +160,19 @@ nothing the setup script did not read or print.
 A laying that stood:
 
 ```json
-{"format":"weaver-laid/1","tuple":"dt-0123456789abcdef","outcome":"laid","exit":0,"lines":["Made first."],"agent_directory":"/var/lib/weaver-agent"}
+{"format":"weaver-laid/1","tuple":"dt-0123456789abcdef","outcome":"laid","exit":0,"lines":["Made first."],"agent_directory":"/mnt/weaver/state"}
 ```
 
 A laying `create-agent.sh` refused before it admitted the agent:
 
 ```json
-{"format":"weaver-laid/1","tuple":"dt-0123456789abcdef","outcome":"refused","exit":1,"lines":["REFUSED: --context-capacity 2048 is below 4096"],"agent_directory":"/var/lib/weaver-agent"}
+{"format":"weaver-laid/1","tuple":"dt-0123456789abcdef","outcome":"refused","exit":1,"lines":["REFUSED: --context-capacity 2048 is below 4096"],"agent_directory":"/mnt/weaver/state"}
 ```
 
 An agent admitted whose last step failed:
 
 ```json
-{"format":"weaver-laid/1","tuple":"dt-0123456789abcdef","outcome":"admitted","exit":1,"lines":["STANDS MADE: first was admitted before this run stopped, and needs no take-down."],"agent_directory":"/var/lib/weaver-agent"}
+{"format":"weaver-laid/1","tuple":"dt-0123456789abcdef","outcome":"admitted","exit":1,"lines":["STANDS MADE: first was admitted before this run stopped, and needs no take-down."],"agent_directory":"/mnt/weaver/state"}
 ```
 
 A laying the setup script refused itself, since the confirmed choices name no file type:
