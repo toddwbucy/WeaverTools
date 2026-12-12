@@ -38,16 +38,20 @@ The report is one JSON object with these six members, each required.
 | `format` | string | Exactly `weaver-laid/1`. |
 | `tuple` | string | The confirmed tuple's identity as the setup script read it from the confirmed choices, the tuple this laying is of: `dt-` and sixteen lowercase hex digits, as WeaverWeb's Spec section 6.2 names a tuple. |
 | `outcome` | string | `laid`, `admitted` or `refused`, below. |
-| `exit` | integer or `null` | `create-agent.sh`'s exit status, 0 to 255, or `null` where the setup script refused before it ran `create-agent.sh`. |
+| `exit` | integer or `null` | `create-agent.sh`'s exit status, 0 to 255, a death by signal N written as 128 + N, as a shell writes it, or `null` where the setup script refused before it ran `create-agent.sh`. |
 | `lines` | array of strings | What explains the outcome, below. |
 | `agent_directory` | string or `null` | The folder `create-agent.sh` lays agents under, the box's stack record's `agent-directory`, as an absolute path, or `null` where the setup script did not read it. |
 
-**`outcome`.** Three values, so an agent that stands never reads as refused. **This
-run admitted the agent** where the agent's config root was absent before the setup
-script ran `create-agent.sh` and stands after it exits, the root being what
-`create-agent.sh`'s admission lays. The setup script tells admission that way alone,
-never by `create-agent.sh`'s words, so a root an earlier run laid never counts as this
-run's.
+**`outcome`.** Three values, so an agent this run admitted never reads as refused.
+**This run admitted the agent** where the agent's config root was absent before the
+setup script ran `create-agent.sh` and stands as a folder after it exits. The config
+root is `<base>/<name>`: `<name>` the agent's name, and `<base>` the folder the setup
+script names to `create-agent.sh` in `WEAVER_ADMIN_CONFIG`, by default
+`/etc/weaver/admin`. It is what `create-agent.sh`'s admission lays, by one rename. The
+setup script tells admission that way alone, never by `create-agent.sh`'s words, so a
+root an earlier run laid never counts as this run's. It holds one lock of its own,
+exclusive, from the look before to the look after, so no other run of it lays the root
+between the two looks.
 
 - `laid`: this run admitted the agent and `create-agent.sh` exited 0. The agent stands
   whole.
@@ -119,6 +123,12 @@ A reader refuses the whole report, and reads no member of it, for any of the fol
 A refused report stays stored verbatim, and nothing is read from it. A change to the
 meaning of one of the six members is a new version (section 4).
 
+**Two reports of one tuple.** A reader keeps every report. Once a `laid` or `admitted`
+report of a tuple is received, it stands for that tuple's laying, and a later `refused`
+report of the same tuple, such as a rerun's that found the agent's root already
+standing, is shown beside it and never in its place. A later `laid` or `admitted` report
+takes the place of an earlier one.
+
 **A tuple other than the confirmed one.** A reader compares `tuple` with the tuple the
 setup's Confirm wrote. A report naming another tuple is kept as received and is not the
 laying of the confirmed tuple: it neither satisfies a wait on the confirmed tuple's
@@ -178,4 +188,3 @@ Version 1 is the first.
 - The bound of 32 lines of 512 bytes is set from `create-agent.sh`'s refusal and
   exit-trap output as read on 2026-12-12, not from a measured worst case. A measurement
   may move it, as a new version.
-
