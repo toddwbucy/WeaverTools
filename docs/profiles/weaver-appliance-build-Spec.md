@@ -282,12 +282,13 @@ reads them with no disk attached. They are not in the MANIFEST: its scope is `/u
 stack's agent directory is the state mount, `/mnt/weaver/state` (the operator's rulings
 of 2026-11-16 on the setup pages): the stack step hands it to `bootstrap-stack.sh`,
 which leaves it root's, mode 0755 and empty, and a probe reads the stack record naming
-it. Whether a load finds
-a separate filesystem on each is admin's test, made at every load
-(`weaver-admin-Spec-vm-environment` section 1, merged in WeaverAgent at 6b91747e). It
-judges the filesystem and not what lies on it, so an empty directory on the image's root
-fails it. As of 2026-11-16 that test is specified and not built, and nothing in this
-tree stands in for it. That Spec names `/mnt/weaver/model`, singular, as of 2026-11-16.
+it. Whether a load finds a mount at each is admin's test, made at every load, and a bind
+mount is one (the profile's section 3.4, on the operator's word of 2026-12-12, which
+retires the separate filesystem that `weaver-admin-Spec-vm-environment` section 1,
+merged in WeaverAgent at 6b91747e, still states). It judges the mount and not what lies
+on it, so an empty directory on the image's root that nothing is mounted on fails it. As
+of 2026-12-12 that test is not built, and nothing in this tree stands in for it. That
+Spec names `/mnt/weaver/model`, singular, as of 2026-11-16.
 
 **systemd's first-boot paths, left and named** (the operator's ruling of 2026-11-16).
 The image keeps systemd's own first-boot paths as Arch's systemd 262 ships them, and

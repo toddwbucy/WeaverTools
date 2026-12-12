@@ -180,6 +180,10 @@ section 2). Releases 1.0 to 4.0 carry neither.
 setup pages and the operator's addendum of the same day). The appliance's console goes
 straight to the setup script, which pairs the appliance with the console, runs the
 survey, and lays its disks, per section 3.5. It is phase 2's, and section 8 names it.
+Once Weaver Web's Confirm stands, it lays the agent with WeaverAgent's `create-agent.sh`
+and reports the outcome to Weaver Web in the form `weaver-laid/1`, stated in
+`weaver-laid-format.md` in this directory (the operator's approval of 2026-12-12), per
+section 3.5.
 
 **The image does not update itself.** Automatic package updates and firmware updates are
 off. What the operator changes after boot is the operator's, per section 1.
@@ -223,33 +227,57 @@ Any accurate source serves.
 the operator may choose another for either at setup (`weaver-survey-format`, version
 2).** The models mount is plural by the operator's rulings of 2026-11-16 on the setup
 pages, which supersede the singular of 2026-11-14. The operator attaches the disks in
-the hypervisor. At the appliance's console the operator chooses each disk and confirms
-it, and the appliance formats and mounts it, per section 3.5 (the same rulings). The
-image lays both as empty directories. Sizes are stated in GiB, the one unit across the
-setup flow (the same rulings).
+the hypervisor. At the appliance's console the operator chooses a disk or a folder for
+each and confirms it. The appliance formats and mounts a whole disk, and bind-mounts a
+folder, so each place is a mount either way, and it never formats the appliance's own
+disk, per section 3.5 (the same rulings, and the operator's word of 2026-12-12 that the
+layout is the operator's choice). The image lays both as empty directories. Sizes are
+stated in GiB, the one unit across the setup flow (the same rulings).
 
-**The models mount is required.** A load is refused where the models mount is not a
-separate filesystem.
+**A load requires the models place and the state place to be mounts, and a bind mount is
+one.** Both are required for every agent: the state place "because the system prompt
+lives in state and the unload's automatic save point lands there" (the operator's
+rulings of 2026-11-16 on the setup pages, which supersede the ruling of 2026-11-15 that
+the state mount is required only where the declaration elects state). **The only hard
+floor is room for the model** (the operator's word of 2026-12-12, 01:58 UTC). So a state
+place under 10 GiB draws a warning at setup that the operator may pass, and no refusal
+at load: the 10 GiB of 2026-11-16 is a recommendation. On a smaller place the agent
+loads and runs the same, and what it keeps has less room: a save point is written only
+where room for it stands free. WeaverAgent's `weaver-admin-PRD` section 4.1 still states
+the load's check as a separate filesystem, and its load makes neither check yet
+(measured 2026-12-12).
 
-**The state mount is required for every agent, at least 10 GiB,** "because the system
-prompt lives in state and the unload's automatic save point lands there" (the operator's
-rulings of 2026-11-16 on the setup pages). This supersedes the ruling of 2026-11-15 that
-the state mount is required only where the declaration elects state. The same test
-refuses a load without it.
-
-**The agent's territory is `/var/lib/weaver-agent`, on the image's root.** The image is
-disposable. What the agent keeps is on the mounts. Phase 2 moves the agent's home, with
-the agent's folder inside it, onto the state drive at `/mnt/weaver/state/<agent-name>`
-(the operator's answers of 2026-11-16, recorded with the setup-pages rulings, items 15
-and 19), per section 8.
+**Where agents are laid is the folder the box's stack record names as its
+`agent-directory`.** The install names `/var/lib/weaver-agent`, on the image's root, and
+the image is disposable, so the setup script's default puts what the agent keeps on the
+mounts. **For January, phase 2 lays the agent's folder on the state drive by default**
+(the operator's picks of 2026-12-12, and the operator's word of the same day that
+January keeps this layout): the folder holds the agent's territory and its home side by
+side, as `create-agent.sh` lays them today. The setup script writes the state drive's
+mount as the record's `agent-directory`, where `create-agent.sh` lays the folder, and
+formats the state drive as ext4 with project quotas and mounts it `prjquota`, so
+`create-agent.sh`'s `--home-quota` caps the home at a fixed default. **This layout is
+the default the setup script offers, not a requirement** (the operator's word of
+2026-12-12): the operator may choose another, one disk for both uses or the appliance's
+own disk among them, and the setup script refuses none but for room for the model. The
+setup script passes `--home-quota` only where the place chosen is ext4 mounted
+`prjquota`, which `create-agent.sh` requires of it, and leaves it out elsewhere, so the
+home is not capped there and the laying goes on. What the agent keeps, its save points
+among it, lies where the operator puts the agent's folder: a layout on the appliance's
+own disk loses it when the image is replaced. **After January the home moves to the
+appliance's own disk**, at `/home/weaver-<name>`, and the state drive keeps
+`/var/lib/weaver/<name>/trace/` and `/var/lib/weaver/<name>/state/` (the operator's
+ruling of 2026-11-26, which the operator put after January on 2026-12-12: "yes we can do
+that after January"). That is its own act. Sections 3.5 and 8 follow.
 
 **The automatic save point that the unload writes is in scope, on the state disk** (the
 operator's rulings of 2026-11-16 on the setup pages). It is the existing save point
 path, in the agent's folder, and no new persistent store. In releases 1.0 to 5.0 the
 agent's folder is in its territory on the image's root (above), so a save point written
 there outlives a restart of the virtual machine but not the image's replacement. It is
-on the state disk once phase 2 moves the agent's home, with the folder inside it,
-onto the state drive. The first agent "declares a store and keeps the system prompt"
+on the state disk once phase 2 lays the agent in the default layout, with the folder
+inside it, on the state drive. In a layout the operator chooses, it lies with the
+agent's folder (above). The first agent "declares a store and keeps the system prompt"
 (ruling of 2026-11-16) and keeps that save point. Its test puts a prompt into state,
 loads, unloads, shuts the virtual machine down, restarts, reloads, and finds the prompt
 restored. Save points that the operator manages stay out of scope. Section 8 names them
@@ -268,7 +296,14 @@ enrollment. The operator does it with the pairing code of the paragraph below (t
 operator's rulings of 2026-11-16 on the setup pages).
 
 **An upgrade moves the state and the model to a machine made from the new version.** The
-mounts carry them. Section 5 states what is claimed about the result.
+mounts carry them, and only what lies on them: a layout that puts the agent's folder on
+the appliance's own disk leaves it behind (section 3.4). The agent's config root and its
+two accounts are on the image's root in every layout (section 8), so a new image does
+not carry them. **A new image never takes up the old agent as itself**: it makes a new
+agent, which brings the old agent's state in, and that state is the new agent's
+provenance (the operator's rulings of 2026-11-24 and 2026-12-11). `create-agent.sh`'s
+refusal to lay a folder where one already stands is consistent with that. Section 5
+states what is claimed about the result.
 
 **The appliance pairs with the console by a code that the appliance shows** (the
 operator's rulings of 2026-11-16 on the setup pages, and his addendum of the same day,
@@ -284,10 +319,19 @@ beneath the addendum:
    and mutual TLS comes up. The survey runs locally, and its report crosses over TLS.
 4. The operator picks the model in the console, which starts its download.
 5. The console shows a command to run at the appliance's console. It starts the drive
-   setup: the state drive, at least 10 GiB, and the models drive, sized from the model,
-   each shown and confirmed before it is formatted and mounted.
+   setup: the state place, with a warning the operator may pass under 10 GiB, and the
+   models place, with room for the model, the only hard floor. Each is a disk or a
+   folder, shown and confirmed before a disk is formatted and mounted or a folder
+   bind-mounted (section 3.4).
 6. The appliance pulls the model over TLS from the console's cache and checks its
    digests.
+
+**Once the console's Confirm stands, the setup script lays the agent** (the operator's
+approval of 2026-12-12). It reads the confirmed choices from the console, runs
+WeaverAgent's `create-agent.sh` with them, and reports the outcome in the form
+`weaver-laid/1` (`weaver-laid-format.md` in this directory). `create-agent.sh` makes the
+agent's own accounts. It lays the agent's folder under the folder the box's stack record
+names, which in phase 2 is the state drive's mount by default (section 3.4).
 
 The pairing step belongs to the connectors. The setup script and its drive setup are the
 image's, phase 2's, per section 8. In the rulings: "Every root act runs on the box at a
@@ -309,7 +353,7 @@ each agent, and each choice is part of that agent's arrangement.
 | Choice | Where it is made | Note |
 |---|---|---|
 | The model | the declaration | The bytes live on the models mount. |
-| Whether the agent elects a store (the engine) | the declaration | It stays a choice for each agent. The state mount is required for every agent either way, at least 10 GiB, and whether a smaller drive is refused or warned of is open (the operator's rulings of 2026-11-16 on the setup pages). The first agent declares a store and keeps the system prompt (ruling of 2026-11-16). |
+| Whether the agent elects a store (the engine) | the declaration | It stays a choice for each agent. The state mount is required for every agent either way (the operator's rulings of 2026-11-16 on the setup pages). Under 10 GiB it draws a warning at setup the operator may pass, and no refusal at load (the operator's word of 2026-12-12, section 3.4). The first agent declares a store and keeps the system prompt (ruling of 2026-11-16). |
 | Where the trace goes | a field on Weaver Web's declaration page, set when the agent is created | The suite sends the trace where it is told. A file, `/dev/null` or anything else: what stands behind it is the operator's. |
 | The ports of a tool or of the gate | the declaration | Later work: none in releases 1.0 to 5.0, per section 3.2 (the operator's design-first ruling of 2026-11-16). |
 | The card, and the virtual CPU model | the hypervisor | Both are members of the tuple, per section 5. |
@@ -347,7 +391,7 @@ lives in the charter named. This document does not state it with authority.
 
 | Charter | What the profile needs | Where it stands on 2026-11-15 |
 |---|---|---|
-| `weaver-admin-PRD` (WeaverAgent) | The mount tests of section 3.4, made at every load. One named table, replaced at every load and not persisted. No autostart. | Sections 7.1 to 7.5, on pull request 561, under amendment for the rulings of 2026-11-15. |
+| `weaver-admin-PRD` (WeaverAgent) | The mount tests of section 3.4, made at every load: each place a mount, a bind mount being one, and no refusal by size (the operator's word of 2026-12-12). One named table, replaced at every load and not persisted. No autostart. | Sections 7.1 to 7.5, on pull request 561, under amendment for the rulings of 2026-11-15. On 2026-12-12 its sections 4.1 and 7.5, and `weaver-admin-Spec-vm-environment` section 1, still state a separate filesystem, and an act in WeaverAgent moves them. |
 | `weaver-agent-PRD` (WeaverAgent) | One clarifying sentence: the rule that no listening socket exists binds the program's own processes. | Owed in the act that adds the port member to the declaration. |
 | `weaver-admin-operator-contract` (WeaverAgent) | The member that carries the operator's choice of trace sink from the console to admin. | Not filed. |
 | the deployment tuple (WeaverAgent) | The guest CPU as a member. The tag of section 5. | Not filed. |
@@ -455,8 +499,8 @@ still has to be captured into the binary or held by the image.
 - Proxmox, and other hypervisor formats.
 - Card architectures beyond the list of section 3.1.
 - Any claim across image versions. None is made until a rig exists to test one.
-- Save points that the operator manages on an appliance. When they come, they live on
-  the state disk (rulings of 2026-11-16).
+- Save points that the operator manages on an appliance. When they come, they live with
+  the agent's folder, on the state disk by default (rulings of 2026-11-16, section 3.4).
 - The appliance's setup script, run as root, to which the appliance's console goes
   straight in place of a login prompt, with its drive setup (the operator's rulings of
   2026-11-16 on the setup pages and his addendum of the same day). It changes the first
@@ -476,15 +520,20 @@ still has to be captured into the binary or held by the image.
   install: `gate_socket` for gate-con, and `trace_socket`, `weaver_admin` and
   `admin_log` for admin-con. Each is required with no default, so no connector's service
   starts without them. Phase 2.
-- The fixed agent account, `weaver-agent` as proposed, shipped in the image (the
-  operator's answers of 2026-11-16, recorded with the setup-pages rulings, items 17 and
-  19). Phase 2, with the agent's creation. The two connectors' accounts, named in the
-  same answers, are in the image from release 5.0 (section 3.1).
-- The agent as a real user whose home directory lives on the state drive: once the agent
-  is named, the setup script points the fixed account's home at
-  `/mnt/weaver/state/<agent-name>`, with the agent's folder (declaration, logs, trace,
-  save points) inside it, so the root disk keeps nothing (the same, items 15 and 19).
-  Phase 2.
+- The accounts of a one-agent appliance, six: `weaver`, `weaver-admin`,
+  `weaver-admincon`, `weaver-gatecon`, `weaver-<name>` and `weaver-<name>-state` (the
+  operator's ruling of 2026-11-26, which supersedes the fixed account `weaver-agent` of
+  the answers of 2026-11-16, items 17 and 19). `create-agent.sh` makes the agent's two,
+  `weaver-<name>` and `weaver-<name>-state`, when the setup script lays the agent
+  (section 3.5). Phase 2, with the agent's creation. The two connectors' accounts are in
+  the image from release 5.0 (section 3.1).
+- For January, by default, the agent's folder on the state drive, its home and its
+  territory (declaration, logs, trace, save points) side by side: the stack record names
+  the state drive's mount, and the home is capped by a project quota (section 3.4, the
+  operator's picks of 2026-12-12). The root disk keeps the agent's config root,
+  `/etc/weaver/admin/<name>`, and its two accounts, and nothing else of it. After
+  January, the home on the appliance's own disk at `/home/weaver-<name>` (the operator's
+  ruling of 2026-11-26, put after January on 2026-12-12). Phase 2.
 - The console's shutdown as a stop of the agent service alone, which the console may
   start again, on a virtual machine and on a host alike (the same, items 14 and 18).
 
