@@ -503,11 +503,12 @@ still has to be captured into the binary or held by the image.
   (section 3.5). Phase 2, with the agent's creation. The two connectors' accounts are in
   the image from release 5.0 (section 3.1).
 - For January, the agent's folder on the state drive, its home and its territory
-  (declaration, logs, trace, save points) side by side, so the root disk keeps nothing
-  of the agent: the stack record names the state drive's mount, and the home is capped
-  by a project quota (section 3.4, the operator's picks of 2026-12-12). After January,
-  the home on the appliance's own disk at `/home/weaver-<name>` (the operator's ruling
-  of 2026-11-26, put after January on 2026-12-12). Phase 2.
+  (declaration, logs, trace, save points) side by side: the stack record names the state
+  drive's mount, and the home is capped by a project quota (section 3.4, the operator's
+  picks of 2026-12-12). The root disk keeps the agent's config root,
+  `/etc/weaver/admin/<name>`, and its two accounts, and nothing else of it. After
+  January, the home on the appliance's own disk at `/home/weaver-<name>` (the
+  operator's ruling of 2026-11-26, put after January on 2026-12-12). Phase 2.
 - The console's shutdown as a stop of the agent service alone, which the console may
   start again, on a virtual machine and on a host alike (the same, items 14 and 18).
 

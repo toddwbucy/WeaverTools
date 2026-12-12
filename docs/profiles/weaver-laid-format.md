@@ -59,7 +59,9 @@ door for one, is outside it, and a laying it makes there can be reported as this
   whole.
 - `admitted`: this run admitted the agent and `create-agent.sh` exited other than 0, as
   where a step after the admission failed or a signal stopped it. The agent stands and
-  needs no take-down, and `lines` holds what it said to finish by hand.
+  needs no take-down. `lines` holds what the run wrote before it stopped, its words to
+  finish by hand among them where it wrote any. A run a signal stopped runs no exit
+  trap, so its `lines` can name none of the steps still to finish.
 - `refused`: this run admitted no agent, whatever `create-agent.sh`'s exit, 0 included,
   or the setup script refused before it ran `create-agent.sh`. Where the agent's root
   stood before the run, the report is `refused`, and `lines` holds what
@@ -119,7 +121,10 @@ A reader refuses the whole report, and reads no member of it, for any of the fol
 8. A `lines` of more than 32 strings, or a string in it of more than 512 bytes, as
    decoded, or outside printable ASCII.
 9. An `agent_directory` that does not begin with `/`, is longer than 1024 bytes, as
-   decoded, or is outside printable ASCII.
+   decoded, or is outside printable ASCII. An `agent_directory` of `null` with an
+   `exit` other than `null`: the setup script names the folder before it runs
+   `create-agent.sh`, so a `laid` or `admitted` report, and a `refused` report of a run,
+   always names it.
 
 **A member the reader does not know is kept and ignored.** It is not a cause to refuse.
 A refused report stays stored verbatim, and nothing is read from it. A change to the
