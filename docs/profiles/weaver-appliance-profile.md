@@ -297,8 +297,8 @@ beneath the addendum:
 approval of 2026-12-12). It reads the confirmed choices from the console, runs
 WeaverAgent's `create-agent.sh` with them, and reports the outcome in the form
 `weaver-laid/1` (`weaver-laid-format.md` in this directory). `create-agent.sh` makes the
-agent's own accounts and lays its territory under the folder the box's stack record
-names. Section 8 holds where that folder stands against the state drive, open.
+agent's own accounts and lays its territory on the state drive, where the setup script
+mounted it (the operator's picks of 2026-12-12, section 8).
 
 The pairing step belongs to the connectors. The setup script and its drive setup are the
 image's, phase 2's, per section 8. In the rulings: "Every root act runs on the box at a
@@ -501,14 +501,15 @@ still has to be captured into the binary or held by the image.
 
 **Open, each with who settles it.**
 
-- **The agent's account and territory against the items above.** The two items above on
-  a fixed account `weaver-agent` and a home on the state drive record the answers of
-  2026-11-16. `create-agent.sh`, which the setup script runs to lay the agent (section
-  3.5), makes each agent's own accounts and lays its territory under the folder the
-  box's stack record names, by default `/var/lib/weaver-agent` on the image's root.
-  Whether the state drive is mounted at that folder, or `create-agent.sh` reads the
-  setup script's state drive, is before the operator (WeaverTools issue 54). Settled by
-  the operator, and these items then follow the ruling.
+- **The fixed account against `create-agent.sh`'s own accounts.** The items above on a
+  fixed account `weaver-agent` record the answers of 2026-11-16. `create-agent.sh`,
+  which the setup script runs to lay the agent (section 3.5), makes each agent's own
+  accounts. Where the agent lies is picked (the operator's picks of 2026-12-12):
+  `create-agent.sh` is changed to lay the agent wherever the setup script mounted the
+  state drive, the setup script formats and mounts the state drive with project quotas,
+  and `create-agent.sh` sets the agent's home limit. Whether the fixed account stands
+  beside `create-agent.sh`'s accounts is settled by the operator, and the items above
+  then follow.
 
 - **The run card's definition.** The run card is the operator's term for a JSON file.
   The rulings of 2026-11-15 record three things on it. The paper that defines it is not

@@ -40,7 +40,7 @@ The report is one JSON object with these six members, each required.
 | `outcome` | string | `laid`, `admitted` or `refused`, below. |
 | `exit` | integer or `null` | `create-agent.sh`'s exit status, 0 to 255, a death by signal N written as 128 + N, as a shell writes it, or `null` where the setup script refused before it ran `create-agent.sh`. |
 | `lines` | array of strings | What explains the outcome, below. |
-| `agent_directory` | string or `null` | The folder `create-agent.sh` lays agents under, the box's stack record's `agent-directory`, as an absolute path, or `null` where the setup script did not read it. |
+| `agent_directory` | string or `null` | The folder `create-agent.sh` lays the agent's territory under, on the state drive where the setup script mounted it, as an absolute path, or `null` where the setup script refused before it named one. |
 
 **`outcome`.** Three values, so an agent this run admitted never reads as refused.
 **This run admitted the agent** where the agent's config root was absent before the
@@ -51,7 +51,9 @@ script names to `create-agent.sh` in `WEAVER_ADMIN_CONFIG`, by default
 setup script tells admission that way alone, never by `create-agent.sh`'s words, so a
 root an earlier run laid never counts as this run's. It holds one lock of its own,
 exclusive, from the look before to the look after, so no other run of it lays the root
-between the two looks.
+between the two looks. The lock covers the setup script's own runs alone: a
+`create-agent.sh` run by another hand between the two looks is outside it, and the
+appliance's console runs the setup script and nothing else until the laying is reported.
 
 - `laid`: this run admitted the agent and `create-agent.sh` exited 0. The agent stands
   whole.
@@ -123,11 +125,14 @@ A reader refuses the whole report, and reads no member of it, for any of the fol
 A refused report stays stored verbatim, and nothing is read from it. A change to the
 meaning of one of the six members is a new version (section 4).
 
-**Two reports of one tuple.** A reader keeps every report. Once a `laid` or `admitted`
-report of a tuple is received, it stands for that tuple's laying, and a later `refused`
-report of the same tuple, such as a rerun's that found the agent's root already
-standing, is shown beside it and never in its place. A later `laid` or `admitted` report
-takes the place of an earlier one.
+**Two reports of one tuple.** A reader keeps every report, and "later" is the order the
+reports arrive in at Weaver Web: the report carries no time and no run of its own. Once
+a `laid` or `admitted` report of a tuple has arrived, it stands for that tuple's laying,
+and a later `refused` report of the same tuple, such as a rerun's that found the agent's
+root already standing, is shown beside it and never in its place. A later `laid` or
+`admitted` report takes the place of an earlier one. A report records a laying, not that
+the agent stands now: a take-down after it is told by admin's record, never by this
+report.
 
 **A tuple other than the confirmed one.** A reader compares `tuple` with the tuple the
 setup's Confirm wrote. A report naming another tuple is kept as received and is not the
