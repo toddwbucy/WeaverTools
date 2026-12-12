@@ -36,47 +36,77 @@ The report is one JSON object with these six members, each required.
 | Member | Type | Meaning |
 | --- | --- | --- |
 | `format` | string | Exactly `weaver-laid/1`. |
-| `tuple` | string | The deployment tuple's identity (`dt-` followed by its id) as the setup script read it from the confirmed choices, the tuple this laying is of. |
-| `outcome` | string | `laid` where `create-agent.sh` admitted the agent and returned 0, or `refused` otherwise. |
-| `exit` | integer or `null` | `create-agent.sh`'s exit status, 0 to 255, or `null` where the script refused before it ran `create-agent.sh`, for a choice `create-agent.sh` cannot take. |
-| `lines` | array of strings | What explains the outcome, bounded below. |
-| `agent_directory` | string or `null` | The folder `create-agent.sh` lays agents under, as the box's stack record names it, or `null` where the script did not read it. |
+| `tuple` | string | The confirmed tuple's identity as the setup script read it from the confirmed choices, the tuple this laying is of: `dt-` and sixteen lowercase hex digits, as WeaverWeb's Spec section 6.2 names a tuple. |
+| `outcome` | string | `laid`, `admitted` or `refused`, below. |
+| `exit` | integer or `null` | `create-agent.sh`'s exit status, 0 to 255, or `null` where the setup script refused before it ran `create-agent.sh`. |
+| `lines` | array of strings | What explains the outcome, below. |
+| `agent_directory` | string or `null` | The folder `create-agent.sh` lays agents under, the box's stack record's `agent-directory`, as an absolute path, or `null` where the setup script did not read it. |
 
-**`lines`.** On `laid`, the lines `create-agent.sh` printed after it admitted the agent.
-On `refused`, its lines that begin `REFUSED:`, then the lines its exit trap printed
-(those that begin `STANDS:`, `STANDS MADE:` or `MAY STAND:`, and the take-down line), or
-the setup script's own refusal where `exit` is `null`. A line holds no line feed and no
-carriage return, and its leading and trailing spaces are kept.
+**`outcome`.** Three values, so an agent that stands never reads as refused:
 
-**The bound on `lines`.** At most 32 lines, each at most 512 bytes in UTF-8 before JSON
-escaping. A longer line is cut at the last whole character within 512 bytes. Where more
-than 32 lines qualify, the report holds the first 31 and a 32nd that reads `(<N> more
-lines in the setup script's log)`, `<N>` the count left out. So the report's spelling
-stays far inside admin-con's 64 KiB, escaping included.
+- `laid`: `create-agent.sh` admitted the agent and exited 0. The agent stands whole.
+- `admitted`: `create-agent.sh` exited other than 0 after it admitted the agent, as
+  where a step after the admission failed or a signal stopped it. The setup script tells
+  admission by the agent's config root standing after `create-agent.sh` exits, which is
+  what its admission lays, never by its words. The agent stands and needs no take-down,
+  and `lines` holds what it said to finish by hand.
+- `refused`: no agent was admitted, by `create-agent.sh` or by the setup script before
+  it.
+
+**`lines`.** The last lines that explain the outcome, at most 32:
+
+- On `laid`, the last lines `create-agent.sh` wrote to its standard output.
+- On `admitted` and on `refused` with an `exit`, the last lines it wrote to its standard
+  error, its refusal, its exit trap's lines and any error a failed step printed among
+  them, in the order written.
+- On `refused` with `exit` `null`, the setup script's own refusal.
+- Where nothing was written, `lines` is empty, and a reader shows that no reason was
+  given.
+
+**How the setup script writes a line.** It splits the output at each line feed and drops
+empty lines. In each line it replaces every byte outside printable ASCII (0x20 to 0x7E)
+with `?`, a tab, a carriage return and every byte that is not UTF-8 included. It cuts a
+line past 512 bytes to its first 512. Where more than 32 lines qualify, it keeps the
+last 31 and puts first a line that reads `(<N> earlier lines in the setup script's
+log)`, `<N>` the count left out. So no output the setup script reads can make a report a
+reader refuses, and the setup script keeps the whole output in its own log.
 
 ## 2. The encoding
 
-UTF-8 JSON, one object, no member named twice, written on one line. Integers carry no
-sign, no fraction and no exponent. Strings are JSON strings, and a reader treats them as
-text, never as a command or a path to open.
+- One JSON object (RFC 8259), UTF-8, with no byte-order mark. The whitespace RFC 8259
+  allows may stand before the object and inside it. After the object stands nothing, or
+  one newline, `\n`, and nothing else.
+- The setup script writes the object on one line, `format` first, and one `\n` after it.
+  A reader never depends on the order of members.
+- At most 64 KiB for each report, 65,536 bytes, the newline counted. The bounds of
+  section 1 hold a report under 18 KiB: 32 lines of 512 bytes, each at most doubled by
+  escaping `"` and `\`, and an `agent_directory` of at most 1024 bytes.
+- Every string holds printable ASCII alone, 0x20 to 0x7E.
 
 ## 3. What a reader refuses
 
-A reader refuses the whole report, keeping it verbatim as received and showing it
-refused, where:
+A reader refuses the whole report, and reads no member of it, for any of the following:
 
-- it is not one JSON object, or names a member twice;
-- `format` is absent or is not exactly `weaver-laid/1`;
-- any of the six members is absent, or has another type than section 1 gives;
-- `outcome` is neither `laid` nor `refused`, or `exit` is outside 0 to 255;
-- `outcome` is `laid` and `exit` is not 0;
-- `lines` holds more than 32 strings, or a string past 512 bytes or holding a line feed
-  or a carriage return.
+1. Bytes that are not UTF-8, that are not one JSON object, or that carry anything after
+   the object except one `\n`.
+2. More than 64 KiB.
+3. A member name given twice. Parsers differ on which one wins, so a reader takes
+   neither.
+4. A `format` that is missing, or is not exactly `weaver-laid/1`.
+5. A member of section 1 that is missing or of the wrong JSON type. `exit` and
+   `agent_directory` may be `null`, and no other member may.
+6. A `tuple` not matching `^dt-[0-9a-f]{16}$`.
+7. An `outcome` other than `laid`, `admitted` or `refused`. An `exit` that is negative,
+   written with a sign, fractional, written with an exponent, or above 255. `laid` with
+   an `exit` other than 0, `admitted` with an `exit` of 0 or `null`.
+8. A `lines` of more than 32 strings, or a string in it of more than 512 bytes or
+   outside printable ASCII.
+9. An `agent_directory` that does not begin with `/`, is longer than 1024 bytes, or is
+   outside printable ASCII.
 
-**A member the reader does not know** is ignored, and the report is read by its six. The
-report is stored verbatim, so nothing is lost, and a later version that adds a member
-changes nothing for a reader of version 1. A change to the meaning of one of the six is
-a new version (section 4).
+**A member the reader does not know is kept and ignored.** It is not a cause to refuse.
+A refused report stays stored verbatim, and nothing is read from it. A change to the
+meaning of one of the six members is a new version (section 4).
 
 **A tuple other than the confirmed one.** A reader compares `tuple` with the tuple the
 setup's Confirm wrote. A report naming another tuple is kept as received and is not the
@@ -107,10 +137,16 @@ A laying that stood:
 {"format":"weaver-laid/1","tuple":"dt-0123456789abcdef","outcome":"laid","exit":0,"lines":["Made first."],"agent_directory":"/var/lib/weaver-agent"}
 ```
 
-A laying `create-agent.sh` refused before it laid anything:
+A laying `create-agent.sh` refused before it admitted the agent:
 
 ```json
 {"format":"weaver-laid/1","tuple":"dt-0123456789abcdef","outcome":"refused","exit":1,"lines":["REFUSED: --context-capacity 2048 is below 4096"],"agent_directory":"/var/lib/weaver-agent"}
+```
+
+An agent admitted whose last step failed:
+
+```json
+{"format":"weaver-laid/1","tuple":"dt-0123456789abcdef","outcome":"admitted","exit":1,"lines":["STANDS MADE: first was admitted before this run stopped, and needs no take-down."],"agent_directory":"/var/lib/weaver-agent"}
 ```
 
 A laying the setup script refused itself, since the confirmed choices name no file type:
@@ -131,3 +167,4 @@ Version 1 is the first.
 - The bound of 32 lines of 512 bytes is set from `create-agent.sh`'s refusal and
   exit-trap output as read on 2026-12-12, not from a measured worst case. A measurement
   may move it, as a new version.
+

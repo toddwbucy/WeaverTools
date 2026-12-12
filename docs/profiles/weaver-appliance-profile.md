@@ -182,7 +182,8 @@ straight to the setup script, which pairs the appliance with the console, runs t
 survey, and lays its disks, per section 3.5. It is phase 2's, and section 8 names it.
 Once Weaver Web's Confirm stands, it lays the agent with WeaverAgent's `create-agent.sh`
 and reports the outcome to Weaver Web in the form `weaver-laid/1`, stated in
-`weaver-laid-format.md` in this directory (the operator's approval of 2026-12-12).
+`weaver-laid-format.md` in this directory (the operator's approval of 2026-12-12), per
+section 3.5.
 
 **The image does not update itself.** Automatic package updates and firmware updates are
 off. What the operator changes after boot is the operator's, per section 1.
@@ -291,6 +292,13 @@ beneath the addendum:
    each shown and confirmed before it is formatted and mounted.
 6. The appliance pulls the model over TLS from the console's cache and checks its
    digests.
+
+**Once the console's Confirm stands, the setup script lays the agent** (the operator's
+approval of 2026-12-12). It reads the confirmed choices from the console, runs
+WeaverAgent's `create-agent.sh` with them, and reports the outcome in the form
+`weaver-laid/1` (`weaver-laid-format.md` in this directory). `create-agent.sh` makes the
+agent's own accounts and lays its territory under the folder the box's stack record
+names. Section 8 holds where that folder stands against the state drive, open.
 
 The pairing step belongs to the connectors. The setup script and its drive setup are the
 image's, phase 2's, per section 8. In the rulings: "Every root act runs on the box at a
@@ -492,6 +500,15 @@ still has to be captured into the binary or held by the image.
   start again, on a virtual machine and on a host alike (the same, items 14 and 18).
 
 **Open, each with who settles it.**
+
+- **The agent's account and territory against the items above.** The two items above on
+  a fixed account `weaver-agent` and a home on the state drive record the answers of
+  2026-11-16. `create-agent.sh`, which the setup script runs to lay the agent (section
+  3.5), makes each agent's own accounts and lays its territory under the folder the
+  box's stack record names, by default `/var/lib/weaver-agent` on the image's root.
+  Whether the state drive is mounted at that folder, or `create-agent.sh` reads the
+  setup script's state drive, is before the operator (WeaverTools issue 54). Settled by
+  the operator, and these items then follow the ruling.
 
 - **The run card's definition.** The run card is the operator's term for a JSON file.
   The rulings of 2026-11-15 record three things on it. The paper that defines it is not
