@@ -254,7 +254,9 @@ the home at a fixed default. **This layout is the default the setup script offer
 requirement** (the operator's word of 2026-12-12): the operator may choose another, one
 disk for both uses or the appliance's own disk among them, and the setup script refuses
 none but for room for the model. Where the folder chosen has no project quotas, the home
-is not capped. **After January the home moves to the appliance's own disk**, at
+is not capped. What the agent keeps, its save points among it, lies where the operator
+puts the agent's folder: a layout on the appliance's own disk loses it when the image is
+replaced. **After January the home moves to the appliance's own disk**, at
 `/home/weaver-<name>`, and the state drive keeps `/var/lib/weaver/<name>/trace/` and
 `/var/lib/weaver/<name>/state/` (the operator's ruling of 2026-11-26, which the operator
 put after January on 2026-12-12: "yes we can do that after January"). That is its own
@@ -265,10 +267,11 @@ operator's rulings of 2026-11-16 on the setup pages). It is the existing save po
 path, in the agent's folder, and no new persistent store. In releases 1.0 to 5.0 the
 agent's folder is in its territory on the image's root (above), so a save point written
 there outlives a restart of the virtual machine but not the image's replacement. It is
-on the state disk once phase 2 lays the agent, with the folder inside it, on the state
-drive. The first agent "declares a store and keeps the system prompt" (ruling of
-2026-11-16) and keeps that save point. Its test puts a prompt into state, loads,
-unloads, shuts the virtual machine down, restarts, reloads, and finds the prompt
+on the state disk once phase 2 lays the agent in the default layout, with the folder
+inside it, on the state drive. In a layout the operator chooses, it lies with the
+agent's folder (above). The first agent "declares a store and keeps the system prompt"
+(ruling of 2026-11-16) and keeps that save point. Its test puts a prompt into state,
+loads, unloads, shuts the virtual machine down, restarts, reloads, and finds the prompt
 restored. Save points that the operator manages stay out of scope. Section 8 names them
 as a later item.
 
@@ -301,8 +304,9 @@ beneath the addendum:
    and mutual TLS comes up. The survey runs locally, and its report crosses over TLS.
 4. The operator picks the model in the console, which starts its download.
 5. The console shows a command to run at the appliance's console. It starts the drive
-   setup: the state drive, at least 10 GiB, and the models drive, sized from the model,
-   each shown and confirmed before it is formatted and mounted.
+   setup: the state drive, with a warning the operator may pass under 10 GiB, and the
+   models drive, sized from the model, each shown and confirmed before it is formatted
+   and mounted.
 6. The appliance pulls the model over TLS from the console's cache and checks its
    digests.
 
@@ -479,8 +483,8 @@ still has to be captured into the binary or held by the image.
 - Proxmox, and other hypervisor formats.
 - Card architectures beyond the list of section 3.1.
 - Any claim across image versions. None is made until a rig exists to test one.
-- Save points that the operator manages on an appliance. When they come, they live on
-  the state disk (rulings of 2026-11-16).
+- Save points that the operator manages on an appliance. When they come, they live with
+  the agent's folder, on the state disk by default (rulings of 2026-11-16, section 3.4).
 - The appliance's setup script, run as root, to which the appliance's console goes
   straight in place of a login prompt, with its drive setup (the operator's rulings of
   2026-11-16 on the setup pages and his addendum of the same day). It changes the first
@@ -507,13 +511,13 @@ still has to be captured into the binary or held by the image.
   `weaver-<name>` and `weaver-<name>-state`, when the setup script lays the agent
   (section 3.5). Phase 2, with the agent's creation. The two connectors' accounts are in
   the image from release 5.0 (section 3.1).
-- For January, the agent's folder on the state drive, its home and its territory
-  (declaration, logs, trace, save points) side by side: the stack record names the state
-  drive's mount, and the home is capped by a project quota (section 3.4, the operator's
-  picks of 2026-12-12). The root disk keeps the agent's config root,
+- For January, by default, the agent's folder on the state drive, its home and its
+  territory (declaration, logs, trace, save points) side by side: the stack record names
+  the state drive's mount, and the home is capped by a project quota (section 3.4, the
+  operator's picks of 2026-12-12). The root disk keeps the agent's config root,
   `/etc/weaver/admin/<name>`, and its two accounts, and nothing else of it. After
-  January, the home on the appliance's own disk at `/home/weaver-<name>` (the
-  operator's ruling of 2026-11-26, put after January on 2026-12-12). Phase 2.
+  January, the home on the appliance's own disk at `/home/weaver-<name>` (the operator's
+  ruling of 2026-11-26, put after January on 2026-12-12). Phase 2.
 - The console's shutdown as a stop of the agent service alone, which the console may
   start again, on a virtual machine and on a host alike (the same, items 14 and 18).
 
