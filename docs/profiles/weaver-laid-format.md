@@ -60,8 +60,9 @@ door for one, is outside it, and a laying it makes there can be reported as this
 - `admitted`: this run admitted the agent and `create-agent.sh` exited other than 0, as
   where a step after the admission failed or a signal stopped it. The agent stands and
   needs no take-down. `lines` holds what the run wrote before it stopped, its words to
-  finish by hand among them where it wrote any. A run a signal stopped runs no exit
-  trap, so its `lines` can name none of the steps still to finish.
+  finish by hand among them where it wrote any. A signal can stop the run before its
+  exit trap runs, as SIGKILL always does, so its `lines` can name none of the steps
+  still to finish.
 - `refused`: this run admitted no agent, whatever `create-agent.sh`'s exit, 0 included,
   or the setup script refused before it ran `create-agent.sh`. Where the agent's root
   stood before the run, the report is `refused`, and `lines` holds what

@@ -241,16 +241,21 @@ rulings of 2026-11-16 on the setup pages). This supersedes the ruling of 2026-11
 the state mount is required only where the declaration elects state. The same test
 refuses a load without it.
 
-**The agent's territory is `/var/lib/weaver-agent`, on the image's root.** The image is
-disposable. What the agent keeps is on the mounts. **For January, phase 2 lays the
-agent's folder on the state drive** (the operator's picks of 2026-12-12, and the
-operator's word of the same day that January keeps this layout): the folder holds the
-agent's territory and its home side by side, as `create-agent.sh` lays them today. The
-box's stack record names the state drive's mount as its `agent-directory`, where
-`create-agent.sh` lays the folder, and the setup script formats the state drive with
-project quotas and mounts it `prjquota`, so `create-agent.sh`'s `--home-quota` caps the
-home at a fixed default. **After January the home moves to the appliance's own disk**,
-at `/home/weaver-<name>`, and the state drive keeps `/var/lib/weaver/<name>/trace/` and
+**Where agents are laid is the folder the box's stack record names as its
+`agent-directory`.** The install names `/var/lib/weaver-agent`, on the image's root, and
+the image is disposable, so what the agent keeps belongs on the mounts. **For January,
+phase 2 lays the agent's folder on the state drive** (the operator's picks of
+2026-12-12, and the operator's word of the same day that January keeps this layout): the
+folder holds the agent's territory and its home side by side, as `create-agent.sh` lays
+them today. The setup script writes the state drive's mount as the record's
+`agent-directory`, where `create-agent.sh` lays the folder, and formats the state drive
+with project quotas and mounts it `prjquota`, so `create-agent.sh`'s `--home-quota` caps
+the home at a fixed default. **This layout is the default the setup script offers, not a
+requirement** (the operator's word of 2026-12-12): the operator may choose another, one
+disk for both uses or the appliance's own disk among them, and the setup script refuses
+none but for room for the model. Where the folder chosen has no project quotas, the home
+is not capped. **After January the home moves to the appliance's own disk**, at
+`/home/weaver-<name>`, and the state drive keeps `/var/lib/weaver/<name>/trace/` and
 `/var/lib/weaver/<name>/state/` (the operator's ruling of 2026-11-26, which the operator
 put after January on 2026-12-12: "yes we can do that after January"). That is its own
 act. Sections 3.5 and 8 follow.
@@ -306,7 +311,7 @@ approval of 2026-12-12). It reads the confirmed choices from the console, runs
 WeaverAgent's `create-agent.sh` with them, and reports the outcome in the form
 `weaver-laid/1` (`weaver-laid-format.md` in this directory). `create-agent.sh` makes the
 agent's own accounts. It lays the agent's folder under the folder the box's stack record
-names, which in phase 2 is the state drive's mount, for January (section 3.4).
+names, which in phase 2 is the state drive's mount by default (section 3.4).
 
 The pairing step belongs to the connectors. The setup script and its drive setup are the
 image's, phase 2's, per section 8. In the rulings: "Every root act runs on the box at a
