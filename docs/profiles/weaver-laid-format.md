@@ -42,23 +42,30 @@ The report is one JSON object with these six members, each required.
 | `lines` | array of strings | What explains the outcome, below. |
 | `agent_directory` | string or `null` | The folder `create-agent.sh` lays agents under, the box's stack record's `agent-directory`, as an absolute path, or `null` where the setup script did not read it. |
 
-**`outcome`.** Three values, so an agent that stands never reads as refused:
+**`outcome`.** Three values, so an agent that stands never reads as refused. **This
+run admitted the agent** where the agent's config root was absent before the setup
+script ran `create-agent.sh` and stands after it exits, the root being what
+`create-agent.sh`'s admission lays. The setup script tells admission that way alone,
+never by `create-agent.sh`'s words, so a root an earlier run laid never counts as this
+run's.
 
-- `laid`: `create-agent.sh` admitted the agent and exited 0. The agent stands whole.
-- `admitted`: `create-agent.sh` exited other than 0 after it admitted the agent, as
-  where a step after the admission failed or a signal stopped it. The setup script tells
-  admission by the agent's config root standing after `create-agent.sh` exits, which is
-  what its admission lays, never by its words. The agent stands and needs no take-down,
-  and `lines` holds what it said to finish by hand.
-- `refused`: no agent was admitted, by `create-agent.sh` or by the setup script before
-  it.
+- `laid`: this run admitted the agent and `create-agent.sh` exited 0. The agent stands
+  whole.
+- `admitted`: this run admitted the agent and `create-agent.sh` exited other than 0, as
+  where a step after the admission failed or a signal stopped it. The agent stands and
+  needs no take-down, and `lines` holds what it said to finish by hand.
+- `refused`: this run admitted no agent, whatever `create-agent.sh`'s exit, 0 included,
+  or the setup script refused before it ran `create-agent.sh`. Where the agent's root
+  stood before the run, the report is `refused`, and `lines` holds what
+  `create-agent.sh` said of it.
 
 **`lines`.** The last lines that explain the outcome, at most 32:
 
-- On `laid`, the last lines `create-agent.sh` wrote to its standard output.
-- On `admitted` and on `refused` with an `exit`, the last lines it wrote to its standard
-  error, its refusal, its exit trap's lines and any error a failed step printed among
-  them, in the order written.
+- On `laid`, and on `refused` with an `exit` of 0, the last lines `create-agent.sh`
+  wrote to its standard output.
+- On `admitted` and on `refused` with an `exit` other than 0, the last lines it wrote to
+  its standard error, its refusal, its exit trap's lines and any error a failed step
+  printed among them, in the order written.
 - On `refused` with `exit` `null`, the setup script's own refusal.
 - Where nothing was written, `lines` is empty, and a reader shows that no reason was
   given.
@@ -79,8 +86,11 @@ reader refuses, and the setup script keeps the whole output in its own log.
 - The setup script writes the object on one line, `format` first, and one `\n` after it.
   A reader never depends on the order of members.
 - At most 64 KiB for each report, 65,536 bytes, the newline counted. The bounds of
-  section 1 hold a report under 18 KiB: 32 lines of 512 bytes, each at most doubled by
-  escaping `"` and `\`, and an `agent_directory` of at most 1024 bytes.
+  section 1 hold a report under 36 KiB: 32 lines of 512 bytes, each at most doubled by
+  escaping `"` and `\`, so 32 KiB, an `agent_directory` of at most 1024 bytes, at most
+  2 KiB escaped, and the rest under 1 KiB.
+- The bounds of sections 1 and 3 count a string's bytes as decoded, its value, never its
+  escaped spelling in the JSON.
 - Every string holds printable ASCII alone, 0x20 to 0x7E.
 
 ## 3. What a reader refuses
@@ -98,11 +108,12 @@ A reader refuses the whole report, and reads no member of it, for any of the fol
 6. A `tuple` not matching `^dt-[0-9a-f]{16}$`.
 7. An `outcome` other than `laid`, `admitted` or `refused`. An `exit` that is negative,
    written with a sign, fractional, written with an exponent, or above 255. `laid` with
-   an `exit` other than 0, `admitted` with an `exit` of 0 or `null`.
-8. A `lines` of more than 32 strings, or a string in it of more than 512 bytes or
-   outside printable ASCII.
-9. An `agent_directory` that does not begin with `/`, is longer than 1024 bytes, or is
-   outside printable ASCII.
+   an `exit` other than 0, `admitted` with an `exit` of 0 or `null`. `refused` with any
+   `exit` or `null` is read.
+8. A `lines` of more than 32 strings, or a string in it of more than 512 bytes, as
+   decoded, or outside printable ASCII.
+9. An `agent_directory` that does not begin with `/`, is longer than 1024 bytes, as
+   decoded, or is outside printable ASCII.
 
 **A member the reader does not know is kept and ignored.** It is not a cause to refuse.
 A refused report stays stored verbatim, and nothing is read from it. A change to the
