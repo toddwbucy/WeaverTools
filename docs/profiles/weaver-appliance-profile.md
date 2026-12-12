@@ -299,8 +299,11 @@ operator's rulings of 2026-11-16 on the setup pages).
 mounts carry them, and only what lies on them: a layout that puts the agent's folder on
 the appliance's own disk leaves it behind (section 3.4). The agent's config root and its
 two accounts are on the image's root in every layout (section 8), so a new image does
-not carry them, and how it takes up an agent's folder it finds standing on a mount is
-open (section 8). Section 5 states what is claimed about the result.
+not carry them. **A new image never takes up the old agent as itself**: it makes a new
+agent, which brings the old agent's state in, and that state is the new agent's
+provenance (the operator's rulings of 2026-11-24 and 2026-12-11). `create-agent.sh`'s
+refusal to lay a folder where one already stands is consistent with that. Section 5
+states what is claimed about the result.
 
 **The appliance pairs with the console by a code that the appliance shows** (the
 operator's rulings of 2026-11-16 on the setup pages, and his addendum of the same day,
@@ -531,9 +534,6 @@ still has to be captured into the binary or held by the image.
   `/etc/weaver/admin/<name>`, and its two accounts, and nothing else of it. After
   January, the home on the appliance's own disk at `/home/weaver-<name>` (the operator's
   ruling of 2026-11-26, put after January on 2026-12-12). Phase 2.
-- How a new image takes up an agent whose folder stands on a mount from the image it
-  replaces: the config root and the two accounts are made again, and `create-agent.sh`
-  refuses to lay a folder where one stands. Open.
 - The console's shutdown as a stop of the agent service alone, which the console may
   start again, on a virtual machine and on a host alike (the same, items 14 and 18).
 
