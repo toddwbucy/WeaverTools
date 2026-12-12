@@ -489,10 +489,13 @@ still has to be captured into the binary or held by the image.
   install: `gate_socket` for gate-con, and `trace_socket`, `weaver_admin` and
   `admin_log` for admin-con. Each is required with no default, so no connector's service
   starts without them. Phase 2.
-- The fixed agent account, `weaver-agent` as proposed, shipped in the image (the
-  operator's answers of 2026-11-16, recorded with the setup-pages rulings, items 17 and
-  19). Phase 2, with the agent's creation. The two connectors' accounts, named in the
-  same answers, are in the image from release 5.0 (section 3.1).
+- The accounts of a one-agent appliance, six: `weaver`, `weaver-admin`,
+  `weaver-admincon`, `weaver-gatecon`, `weaver-<name>` and `weaver-<name>-state` (the
+  operator's ruling of 2026-11-26, which supersedes the fixed account `weaver-agent` of
+  the answers of 2026-11-16, items 17 and 19). `create-agent.sh` makes the agent's two,
+  `weaver-<name>` and `weaver-<name>-state`, when the setup script lays the agent
+  (section 3.5). Phase 2, with the agent's creation. The two connectors' accounts are in
+  the image from release 5.0 (section 3.1).
 - The agent as a real user whose home directory lives on the state drive: once the agent
   is named, the setup script points the fixed account's home at
   `/mnt/weaver/state/<agent-name>`, with the agent's folder (declaration, logs, trace,
@@ -502,16 +505,6 @@ still has to be captured into the binary or held by the image.
   start again, on a virtual machine and on a host alike (the same, items 14 and 18).
 
 **Open, each with who settles it.**
-
-- **The fixed account against `create-agent.sh`'s own accounts.** The items above on a
-  fixed account `weaver-agent` record the answers of 2026-11-16. `create-agent.sh`,
-  which the setup script runs to lay the agent (section 3.5), makes each agent's own
-  accounts. Where the agent lies is picked (the operator's picks of 2026-12-12):
-  `create-agent.sh` is changed to lay the agent wherever the setup script mounted the
-  state drive, the setup script formats and mounts the state drive with project quotas,
-  and `create-agent.sh` sets the agent's home limit. Whether the fixed account stands
-  beside `create-agent.sh`'s accounts is settled by the operator, and the items above
-  then follow.
 
 - **The run card's definition.** The run card is the operator's term for a JSON file.
   The rulings of 2026-11-15 record three things on it. The paper that defines it is not
