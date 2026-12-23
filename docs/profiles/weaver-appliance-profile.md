@@ -88,8 +88,11 @@ of 2026-11-16.
 
 **At the first boot the operator logs in at the console of the virtual machine, places
 their SSH key, and sets the network by hand** (ruling of 2026-11-15). The operator logs
-in as root, which has no password, and sets one at that first login; SSH admits keys
-alone, and the image carries no secret (ruling of 2026-11-16). That SSH door is the
+in as `weaver`, the image's starting account, whose password is expired at ship and
+changed at that first login. `weaver` has sudo with no password, from one rule in
+`/etc/sudoers.d` (the operator's approval of 2026-12-22). Root holds no key, its
+password is locked, and it is not the login. SSH admits keys alone, and the image
+carries no secret (ruling of 2026-11-16). That SSH door is the
 operator's admin door, separate from Weaver Web, and the console never uses it (the
 operator's rulings of 2026-11-16 on the setup pages, which keep this first login as
 WeaverTools pull request 33 builds it). Release 1.0 disabled cloud-init (ruling of
