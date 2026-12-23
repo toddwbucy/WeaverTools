@@ -88,18 +88,23 @@ of 2026-11-16.
 
 **At the first boot the operator logs in at the console of the virtual machine, places
 their SSH key, and sets the network by hand** (ruling of 2026-11-15). The operator logs
-in as root, which has no password, and sets one at that first login; SSH admits keys
-alone, and the image carries no secret (ruling of 2026-11-16). That SSH door is the
-operator's admin door, separate from Weaver Web, and the console never uses it (the
-operator's rulings of 2026-11-16 on the setup pages, which keep this first login as
-WeaverTools pull request 33 builds it). Release 1.0 disabled cloud-init (ruling of
-2026-11-16). Release 2.0 removes it outright. Cloud-init is not part of this profile at
-this stage and is a later item, per section 8. systemd's own first-boot paths stay as
-the base's systemd ships them and are named in the Spec of the image build: what an
-operator feeds through them is the operator's to account for (ruling of 2026-11-16).
-This is the first login that releases 1.0 to 5.0 build. Phase 2 moves root's password to
-the first question of the appliance's setup script and brings the operator's SSH key
-through the console over TLS, per section 8.
+in as `weaver`, the image's starting account, whose password is expired at ship and
+changed at that first login. `weaver` has sudo with no password, from one rule in
+`/etc/sudoers.d` (the operator's approval of 2026-12-22). Root holds no key, its
+password is locked, and it is not the login. SSH admits keys alone, and the image
+carries no secret (ruling of 2026-11-16): the starting account's first password is a
+shared default, expired at ship, so it opens nothing past the first login. That SSH
+door is the operator's admin door, separate from Weaver Web, and the console never uses
+it (the operator's rulings of 2026-11-16 on the setup pages). WeaverAgent's
+`deploy/appliance/make/finish-copy` builds this first login. Release 1.0 disabled
+cloud-init (ruling of 2026-11-16). Release 2.0 removes it outright. Cloud-init is not
+part of this profile at this stage and is a later item, per section 8. systemd's own
+first-boot paths stay as the base's systemd ships them and are named in the Spec of the
+image build: what an operator feeds through them is the operator's to account for
+(ruling of 2026-11-16). The first login is `weaver`'s on every image that `finish-copy`
+seals. Phase 2 sets no root password, since root's is locked and the operator changes
+`weaver`'s expired one at the first login. Phase 2 brings the operator's SSH key through
+the console over TLS, per section 8.
 
 **The shape of a deployment is the operator's choice.** The suite recommends a machine
 given to one agent. It is a recommendation and no rule. In the operator's words: "we
@@ -194,11 +199,12 @@ compacted file.**
 ### 3.2 Inbound
 
 **The image's own boot rules drop inbound traffic and accept SSH** (ruling of
-2026-11-15). In releases 1.0 to 5.0 the appliance listens on SSH alone. The setup and
-the console use no listener but SSH (the operator's addendum of 2026-11-16 to the
-setup-pages rulings, item 9). A port that a declaration names is the agent's own
-surface, and declared ports are later work (the operator's design-first ruling of
-2026-11-16).
+2026-11-15). The image ships with SSH off, and the operator may turn it on (the
+operator's ruling of 2026-11-27). Then the appliance listens on SSH alone, and SSH
+admits keys alone. The setup and the console use no listener but SSH (the operator's
+addendum of 2026-11-16 to the setup-pages rulings, item 9). A port that a declaration
+names is the agent's own surface, and declared ports are later work (the operator's
+design-first ruling of 2026-11-16).
 
 **Admin owns one named table for each agent and never the whole firewall** (rulings of
 2026-11-14 and 2026-11-15). A
@@ -310,8 +316,10 @@ operator's rulings of 2026-11-16 on the setup pages, and his addendum of the sam
 items 7 and 9, in place of the pairing line of 2026-11-14). The flow, as recorded
 beneath the addendum:
 
-1. The appliance's console goes straight to its setup script, run as root, which asks
-   for the console's address and port.
+1. The operator logs in at the appliance's console as `weaver`, changes the expired
+   password, and starts the setup script, which runs through sudo (the operator's ruling
+   of 2026-11-25) and asks for the console's address and port. The console does not go
+   to the script in place of a login.
 2. The appliance dials the console over TLS and shows a short one-time code and the
    console's fingerprint.
 3. In the console the operator compares the fingerprint and enters the code. The
@@ -501,13 +509,11 @@ still has to be captured into the binary or held by the image.
 - Any claim across image versions. None is made until a rig exists to test one.
 - Save points that the operator manages on an appliance. When they come, they live with
   the agent's folder, on the state disk by default (rulings of 2026-11-16, section 3.4).
-- The appliance's setup script, run as root, to which the appliance's console goes
-  straight in place of a login prompt, with its drive setup (the operator's rulings of
-  2026-11-16 on the setup pages and his addendum of the same day). It changes the first
-  login of section 2 and the image build's console proof. Phase 2 (the rulings of
-  2026-11-19).
-- Root's password set by the setup script's first question, in place of the first login
-  of section 2 (the addendum of 2026-11-16). Phase 2.
+- The appliance's setup script, with its drive setup (the operator's rulings of
+  2026-11-16 on the setup pages and his addendum of the same day). The operator logs in
+  at the console as `weaver`, changes the expired password, and starts it, and it runs
+  through sudo (the operator's ruling of 2026-11-25). The console does not go to it in
+  place of a login. Phase 2 (the rulings of 2026-11-19).
 - The operator's SSH public key reaching the appliance through the console over TLS
   after pairing. SSH takes that key and never a password (the addendum of 2026-11-16).
   The setup script's drive-setup run fetches the key over the paired link and writes it,
