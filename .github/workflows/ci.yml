@@ -112,6 +112,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # This image's coreutils are not GNU's, and lose a time's nanoseconds, which
+      # t-arch-judges.sh reads. GNU's stand beside them under a prefix: they go
+      # first in the path, and the step fails where they are not there.
+      - name: GNU coreutils
+        run: |
+          mkdir "$RUNNER_TEMP/gnu"
+          for tool in /usr/bin/gnu*; do
+            ln -s "$tool" "$RUNNER_TEMP/gnu/${tool#/usr/bin/gnu}"
+          done
+          "$RUNNER_TEMP/gnu/stat" --version | grep -F 'GNU coreutils'
+          "$RUNNER_TEMP/gnu/touch" --version | grep -F 'GNU coreutils'
+          echo "$RUNNER_TEMP/gnu" >>"$GITHUB_PATH"
       - name: host tests
         # A step starts with SIGPIPE ignored, which a shell cannot undo and which
         # t-pipefail.sh's control case finds. The tests get it as a login has it.
