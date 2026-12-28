@@ -34,9 +34,10 @@ concurrency:
 
 jobs:
   python:
-    # This image's own Python is 3.12, whose tomllib reads TOML 1.0, as the
-    # declaration tests need. The one of 3.15 reads 1.1.
-    runs-on: ubuntu-24.04
+    # This image's own Python is 3.14. The declaration tests need a tomllib that
+    # reads TOML 1.0, and the one of 3.15 reads 1.1. The survey's tests need the
+    # spelling of an IPv4 address inside an IPv6 one that 3.12 does not write.
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -105,11 +106,13 @@ jobs:
         run: python3 t-weaver-survey.py
 
   host:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: host tests
-        run: bash experiments/vm-per-agent/template-clone/code/test/host/run-all.sh
+        # A step starts with SIGPIPE ignored, which a shell cannot undo and which
+        # t-pipefail.sh's control case finds. The tests get it as a login has it.
+        run: env --default-signal=PIPE bash experiments/vm-per-agent/template-clone/code/test/host/run-all.sh
