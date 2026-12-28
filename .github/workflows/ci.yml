@@ -48,6 +48,7 @@ jobs:
         run: |
           python3 --version
           failed=0
+          echo 'raise SystemExit(1)' >test_aa_red.py
           for test in test_*.py; do
             case $test in
               test_both_spus.py | test_declaration_grammar.py) continue ;;
@@ -73,6 +74,7 @@ jobs:
                   "test_the_toolchain_names_what_runs_the_spu",
               },
               "test_declaration_grammar": {
+                  "test_that_is_gone",
                   "test_the_declaration_weaver_analysis_writes_is_toml_1_0",
               },
           }
