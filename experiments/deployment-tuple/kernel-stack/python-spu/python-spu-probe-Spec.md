@@ -18,9 +18,13 @@ the criteria each measurement was judged by.
 
 **The implementation under test was not this probe's code.** `python-spu/` in WeaverAgent
 was the served program, and `python-spu-Spec` governed it until both were removed there.
-This document cites that Spec for the implementation and for the lines a comparison
-reads against, and restates neither. The claim, the prediction and the falsifier are
-the kernel-stack paragraph of the charter, `experiments/deployment-tuple/README.md`.
+Its last text is `docs/crates/weaver-spu/python-spu-Spec.md` in WeaverAgent at
+e8c004ddb1f189ace0faceaf0480c643aae5c471. This document cites that Spec for the
+implementation and for the lines a comparison reads against, and restates neither. The
+claim, the prediction and the falsifier are the kernel-stack paragraph of the charter,
+`experiments/deployment-tuple/README.md`, as it stood at
+11d09758c61eeae3154601125c910c593ab37dad. The charter of today says only that the claim
+retired untested.
 
 ## 1. What the probe is
 
@@ -95,7 +99,7 @@ SPU, which was never run and whose code was never written. Both are in git, up t
 - **The lines of section 7 and the two levels they read at.** They are also
   python-spu-Spec's.
 - **The claim, the prediction and the falsifier.** They are the charter's kernel-stack
-  paragraph.
+  paragraph, at the commit that section 0 names.
 - **Admin's configuration and its lifecycle.** They are `weaver-admin-Spec`'s.
 - **What the diagnostic replay certifies.** It is the replay's own Specs'. This probe
   reads the outcome and does not define it.

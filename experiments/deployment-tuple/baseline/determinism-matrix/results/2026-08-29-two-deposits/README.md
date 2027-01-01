@@ -66,6 +66,7 @@ it is named here and not removed.
 d09493c36f8a9e0e229c38d4c13c12aa51ada03cab0fddda1bf73174a0761e74  determinism-matrix-thinkpad-2026-08-29-616d0d4/matrix.jsonl
 09a00f1affae923347cbe8ead23e121f5718ebcf97ff3398884b4aeaf66ae48b  determinism-matrix-thinkpad-2026-08-29-616d0d4/matrix.log
 09efc02c4045184b3082485edf050279e77d8052f8d815d7ff035d955f9297a9  determinism-matrix-olympus-2026-08-29/matrix.jsonl
+b408366d0137343479c491a1f58472ef7ff9cf1c1e7364fa53cac5385b1a4815  determinism-matrix-olympus-2026-08-29/matrix.log
 7742a4e7ee765d9d9933ac30d666a6cedb999348ef1052ad9f78c0d33965d647  determinism-matrix-olympus-2026-08-29/summary.json
 cb43f6a6dd956859fb6d661ce91614a0f7322df5bf6fe660d8bcff206dc66d38  determinism-matrix-olympus-2026-08-29/summary-recovered.json
 ```
