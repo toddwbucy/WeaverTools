@@ -1,5 +1,37 @@
 # The determinism matrix on the olympus A6000 pair, and against run3, 2026-09-28
 
+**Correction of 2027-01-01, to the clock figures inside sessions (issue #13).** The join
+of the clock samples to the sessions ended each session about a second too late, so it
+took samples of the time after it. Each session's bounds are now its source run's `load`
+and its replay run's `unload`, read from the deposit's trace, by `code/clock_join.py`.
+**No verdict changes: every session of both runs reproduced, under any join.** `dmon`
+writes whole seconds, so a sample was taken somewhere in the second it names, and the
+new figures are given for its start, its middle and its end. The count of sessions with
+a sample hardly moves between the three. **The split between the two memory clocks does,
+so these logs do not settle it.**
+
+| karl | Old figure | Start of the second | Middle | End |
+|---|---|---|---|---|
+| Sessions with a sample, of 5,296 | 4,354 | 3,503 | 3,524 | 3,496 |
+| 7,601 MHz only | 3,046 | 2,925 | 2,600 | 2,145 |
+| 8,001 MHz only | 1,188 | 554 | 879 | 1,295 |
+| Both | 119 | 23 | 40 | 51 |
+| 810 MHz | 1 | 1 | 4 | 4 |
+| 5,001 MHz | 0 | 0 | 1 | 1 |
+| Graphics clock inside sessions, MHz | 780 to 1,890 | 780 to 1,890 | 780 to 1,890 | 780 to 1,890 |
+
+| fred | Old figure | Start of the second | Middle | End |
+|---|---|---|---|---|
+| Sessions with a sample, of 5,296 | 4,356 | 3,540 | 3,550 | 3,511 |
+| 7,601 MHz only | 3,050 | 2,964 | 2,605 | 2,156 |
+| 8,001 MHz only | 1,172 | 549 | 902 | 1,295 |
+| Both | 132 | 25 | 39 | 56 |
+| 810 MHz | 2 | 2 | 3 | 3 |
+| 5,001 MHz | 0 | 0 | 1 | 1 |
+| Graphics clock inside sessions, MHz | 900 to 1,890 | 900 to 1,890 | 840 to 1,875 | 840 to 1,890 |
+
+The copies in the deposits keep the text from before this correction.
+
 A dated result note in the shape of `determinism-matrix-Spec` section 8, read by no
 gate. It compares three seven-hour runs of the baseline determinism matrix, all at stack
 `39fe573` and harness `07a7e5d`:
@@ -13,12 +45,13 @@ gate. It compares three seven-hour runs of the baseline determinism matrix, all 
 The deposits are on the shared bulk store, which olympus exports and the thinkpad mounts
 at `/mnt/bulk-store/weaver-testing/`. Each holds its run's record, log, summary, clock
 log, box facts, config and `evidence/`, and none of them is copied here. Each olympus
-deposit also carries its own `RESULT-2026-09-28.md`, and the same two notes sit beside
-this README as `karl-a6000/RESULT-2026-09-28.md` and `fred-a6000/RESULT-2026-09-28.md`.
+deposit also carries its own `RESULT-2026-09-28.md`, and the corrected copies of the two
+sit beside this README as `karl-a6000/RESULT-2026-09-28.md` and `fred-a6000/RESULT-2026-09-28.md`.
 Run3 carries thinkpad's own note, and `../2026-09-28-blackwell/` holds its report. This
-README is the comparison across the three. It is kept three times, byte for byte, in the
-repository as `2026-09-28-ampere/README.md` under the determinism matrix's `results/`
-and in each olympus deposit as `RESULT-2026-09-28-a6000-pair.md`, and every relative
+README is the comparison across the three. It is kept three times. The originals are in
+the two olympus deposits as `RESULT-2026-09-28-a6000-pair.md`. The one in the repository,
+`2026-09-28-ampere/README.md` under the determinism matrix's `results/`, is the corrected
+copy of 2027-01-01, and until that date the three were the same. Every relative
 path in it, every "here" and every "beside this README" is read from the repository's
 copy.
 
@@ -61,12 +94,8 @@ single-token fillers.
 
 **Reproduction held under every clock state the A6000s visited.** No clock was held.
 The five-second `dmon` samples, joined to the sessions they fall inside by
-`clock_join.py`, put each session under the memory-clock states it saw:
-
-| Run | Sessions with a sample | 7,601 MHz only | 8,001 MHz only | Both | 810 MHz | Graphics clock inside sessions |
-|---|---|---|---|---|---|---|
-| karl | 4,354 of 5,296 | 3,046 | 1,188 | 119 | 1 | 780 to 1,890 MHz |
-| fred | 4,356 of 5,296 | 3,050 | 1,172 | 132 | 2 | 900 to 1,890 MHz |
+`code/clock_join.py`, put each session under the memory-clock states it saw. The tables
+at the head of this page hold the counts, as corrected on 2027-01-01.
 
 Every one of those sessions reproduced, including each that spanned a memory-clock
 change. The sessions with no sample inside were shorter than the five-second cadence.
@@ -129,8 +158,9 @@ notes state, each taking the deposits as arguments and writing nothing:
 - `record_counts.py <deposit>` gives each run's window, sweeps, sessions, verdicts,
   invocations, turns and multi-token turns, seeds and device.
 - `clock_stats.py <deposit>` gives each run's clock figures over the whole window.
-- `clock_join.py <karl deposit> <fred deposit>`, carried unchanged from #719's run3,
-  joins the clock samples to the sessions and gives the clock table above.
+- `code/clock_join.py <karl deposit> <fred deposit>`, beside the harness, joins the
+  clock samples to the sessions and gives the tables at the head of this page. The old
+  figures came from a `clock_join.py` beside this README, which git holds at 11d09758.
 - `karl-a6000/COMMANDS.md` and `fred-a6000/COMMANDS.md` give how each run was executed:
   the harness by commit, the stack's install, the config, the smokes, the detached start
   and its wrapper, and the readings behind the journal paragraph.

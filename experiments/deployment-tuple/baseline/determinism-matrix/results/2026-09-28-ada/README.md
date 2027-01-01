@@ -1,5 +1,27 @@
 # The determinism matrix on the olympus Ada, against the A6000 pair and run3, 2026-09-28
 
+**Correction of 2027-01-01, to the clock figures inside sessions (issue #13).** The join
+of the clock samples to the sessions ended each session about a second too late, so it
+took samples of the time after it. Each session's bounds are now its source run's `load`
+and its replay run's `unload`, read from the deposit's trace, by `code/clock_join.py`.
+**No verdict changes: every session of the Ada run reproduced, under any join.** `dmon`
+writes whole seconds, so a sample was taken somewhere in the second it names, and the
+new figures are given for its start, its middle and its end. The count of sessions with
+a sample hardly moves between the three. **The split between the two memory clocks does,
+so these logs do not settle it.**
+
+| ada | Old figure | Start of the second | Middle | End |
+|---|---|---|---|---|
+| Sessions with a sample, of 5,170 | 4,344 | 3,504 | 3,522 | 3,519 |
+| 6,801 MHz only | 2,719 | 2,800 | 2,548 | 2,122 |
+| 7,001 MHz only | 1,346 | 662 | 898 | 1,280 |
+| Both | 268 | 35 | 63 | 102 |
+| 5,001 MHz only | 10 | 6 | 12 | 14 |
+| 5,001 and 6,801 MHz | 1 | 1 | 1 | 1 |
+| Graphics clock inside sessions, MHz | 750 to 2,475 | 750 to 2,475 | 750 to 2,475 | 750 to 2,475 |
+
+The copy in the deposit keeps the text from before this correction.
+
 A dated result note in the shape of `determinism-matrix-Spec` section 8, read by no
 gate. It is the Ada cell the A6000 pair's report named as one of its two follow-ups, and
 it compares four seven-hour runs of the baseline determinism matrix, all at stack
@@ -14,12 +36,13 @@ it compares four seven-hour runs of the baseline determinism matrix, all at stac
 
 The deposits are on the shared bulk store, which olympus exports and the thinkpad mounts
 at `/mnt/bulk-store/weaver-testing/`, and none of them is copied here. The Ada deposit
-carries its own `RESULT-2026-09-28.md`, and the same note sits beside this README as
+carries its own `RESULT-2026-09-28.md`, and its corrected copy sits beside this README as
 `fred-ada/RESULT-2026-09-28.md`. `../2026-09-28-ampere/` holds the A6000 pair's report
 and `../2026-09-28-blackwell/` run3's. This README is the comparison across the four. It
-is kept twice, byte for byte, in the repository as `2026-09-28-ada/README.md` under the
-determinism matrix's `results/` and in the Ada deposit as
-`RESULT-2026-09-28-ada-cell.md`, and every relative path in it, every "here" and every
+is kept twice. The original is in the Ada deposit as `RESULT-2026-09-28-ada-cell.md`. The
+one in the repository, `2026-09-28-ada/README.md` under the determinism matrix's
+`results/`, is the corrected copy of 2027-01-01, and until that date the two were the
+same. Every relative path in it, every "here" and every
 "beside this README" is read from the repository's copy.
 
 ## Why this cell
@@ -73,12 +96,10 @@ runs give the same 21, since they agree with each other on all 464:
 The 20 are the slots on which the A6000 pair and run3 differed, and on every one of them
 the Ada gives a third emission. The one slot of the Ada's own is definition at depth 8.
 
-**Reproduction held under every clock state the Ada visited.** No clock was held.
-Joined to the sessions by `clock_join.py`, whose session bounds are approximate per
-issue #721, 4,344 of the 5,170 sessions hold a sample: 2,719 at the memory clock's
-6,801 MHz only, 1,346 at 7,001 MHz only, 268 at both, 10 at 5,001 only and 1 at 5,001
-and 6,801, with the graphics clock at 750 to 2,475 MHz inside them. Every one
-reproduced.
+**Reproduction held under every clock state the Ada visited.** No clock was held. Joined
+to the sessions by `code/clock_join.py`, 3,504 to 3,522 of the 5,170 sessions hold a
+sample, and the table at the head of this page has their memory clocks. The graphics
+clock was at 750 to 2,475 MHz inside them. Every one reproduced.
 
 ## What these runs do not establish
 
@@ -110,6 +131,7 @@ state, each taking deposits as arguments and writing nothing:
 - `record_counts.py <deposit>` gives the run's window, sweeps, sessions, verdicts,
   invocations, turns and multi-token turns, seeds and device.
 - `clock_stats.py <deposit>` gives the clock figures over the whole window.
-- `clock_join.py <deposit>`, carried unchanged from #719's run3, joins the clock samples
-  to the sessions.
+- `code/clock_join.py <deposit>`, beside the harness, joins the clock samples to the
+  sessions. The old figures came from a `clock_join.py` beside this README, which git
+  holds at 11d09758.
 - `fred-ada/COMMANDS.md` gives how the run was executed, and the trace split after it.

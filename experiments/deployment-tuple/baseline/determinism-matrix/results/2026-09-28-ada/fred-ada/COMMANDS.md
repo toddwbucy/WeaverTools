@@ -127,10 +127,20 @@ The clock paragraph's whole-window figures:
 python3 experiments/deployment-tuple/baseline/determinism-matrix/results/2026-09-28-ada/clock_stats.py /bulk-store/weaver-testing/determinism-matrix-olympus-2026-09-28-39fe573-fred-ada
 ```
 
-Its per-session figures, the clock samples joined to the sessions:
+Its per-session figures, the clock samples joined to the sessions.
+**This is the record of what was run on 2026-09-28, and it does not run from this tree.**
+Its script stands in git at 11d09758c61eeae3154601125c910c593ab37dad and gave the old
+figures. The command in use is the next one.
 
 ```
 python3 experiments/deployment-tuple/baseline/determinism-matrix/results/2026-09-28-ada/clock_join.py /bulk-store/weaver-testing/determinism-matrix-olympus-2026-09-28-39fe573-fred-ada
+```
+
+The join as corrected on 2027-01-01 (issue #13), which gives the new figures. This is the
+command in use:
+
+```
+python3 experiments/deployment-tuple/baseline/determinism-matrix/code/clock_join.py /bulk-store/weaver-testing/determinism-matrix-olympus-2026-09-28-39fe573-fred-ada
 ```
 
 The one emission per turn slot, each pair of runs, the four-way grouping and the held

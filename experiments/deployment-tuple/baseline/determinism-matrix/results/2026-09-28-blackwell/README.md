@@ -1,5 +1,12 @@
 # The Blackwell baseline runs, thinkpad, 2026-09-27 to 2026-09-29
 
+**Note of 2027-01-01 (issue #13).** The clock figures inside sessions in the notes of
+run2 to run5 are approximate, most likely too high, and cannot be corrected, since no
+deposit here holds its run's trace. No verdict changes. Each of the four notes says so
+at its head, and differs from its deposit's copy by that paragraph alone. The two
+`clock_join.py` here stay as they were, since they gave those figures. The mended one is
+`code/clock_join.py`, beside the harness, and refuses a deposit with no trace.
+
 The determinism matrix, `../../determinism-matrix-Spec.md`, run on thinkpad's RTX PRO
 5000 Blackwell Generation Laptop GPU at 0000:01:00.0, on the stack built at 39fe573.
 Five runs and four smokes. Each run, and run3's smoke, has a folder here holding its
@@ -8,7 +15,8 @@ that produced a number in its note. The later smokes are told in the `COMMANDS.m
 the run they preceded. The data stays on the share: the record, the log, the summary,
 the config, the box facts, the clock readings and the journal evidence are in each run's
 deposit, named below with the sha256 of every file as it sits there, and none of it is
-copied here. Each note is a verbatim copy of the note in its deposit, so where a note
+copied here. Each note is a verbatim copy of the note in its deposit, but for
+the paragraph of 2027-01-01 at the head of four, so where a note
 says "this directory" or "here", or names an evidence subdirectory such as
 `run3-evidence/` or `run2-close/`, it means that deposit on the shared bulk store, under
 `/bulk-store/weaver-testing/` on olympus and the same path under `/mnt` on the thinkpad,
@@ -95,8 +103,10 @@ On the bulk store olympus exports and thinkpad mounts, one directory per run und
 `/mnt/bulk-store/weaver-testing/`. Each deposit's `run-console.log`, where the run
 wrote one, is byte-identical to its `matrix.log` by `cmp`.
 
-The notes here are verbatim copies of the notes in the deposits, so the hashes below
-hold for both. G1 was applied to the new prose here, this index and the `COMMANDS.md`
+**The hashes below are those of the files in the deposits.** The notes of run2, run3, run4
+and run5 here have a paragraph more, of 2027-01-01, so their bytes are not the
+deposits' and the hash of each `RESULT` file below does not hold for the copy here. But
+for that paragraph the notes here are verbatim copies. G1 was applied to the new prose here, this index and the `COMMANDS.md`
 files, and not to the notes, each being a record. The scripts are the commands as run,
 and where one read a path under the operator's home its header says what that path is
 written as here. No home path, IP address, email address or username appears in any
