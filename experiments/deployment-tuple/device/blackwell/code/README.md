@@ -30,10 +30,11 @@ ordinal beside it; do not substitute a current replay binary into this stack.
 
 ## Stage, then keep held
 
-Run the nonprivileged staging command once, supplying local absolute paths:
+Run the nonprivileged staging command once, supplying local absolute paths and the
+operator's user name, which has no default:
 
 ```
-python3 experiments/deployment-tuple/device/blackwell/code/prepare.py --handoffs /path/to/handoffs --deposit /path/to/blackwell-deposit
+python3 experiments/deployment-tuple/device/blackwell/code/prepare.py --handoffs /path/to/handoffs --deposit /path/to/blackwell-deposit --operator <user name on the box>
 ```
 
 It creates `handoffs/tb/`, `handoffs/tb-evidence/tb-plan.json`,
