@@ -224,6 +224,10 @@ on driver 610.57.04 it reported 210 MHz at full load on olympus, where `dmon` ag
 with achieved throughput. Holding a clock needs root per load and is the clock-state
 driver's, which stays in `weaver-experiments`. A laptop part may not hold one at all.
 
+**Keep the run's trace in the deposit, as `evidence/trace.ndjson`.** `clock_join.py
+<deposit>` joins the samples of `clock.log` to the sessions, and reads from the trace when
+each session began and ended. It refuses a deposit without one.
+
 ## The deposit
 
 One directory per run, never appended to by a second run. The harness refuses an outdir
