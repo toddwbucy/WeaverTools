@@ -1,7 +1,8 @@
-"""The TOML 1.0 grammar declarations are written in, per weaver-types-Spec
-section 2: the subset every reader in the suite shares, admin's toml crate
-reading 1.1 and this harness and the deploy script reading with tomllib,
-which reads 1.0.
+"""The grammar a declaration is read in. Admin's toml crate reads TOML 1.1
+and is the authority on what a declaration says. This harness reads with
+Python's tomllib and holds no narrower rule of its own: from Python 3.15
+that reads 1.1 too, and before it reads 1.0, so there a declaration in
+syntax only 1.1 has is refused by name (WeaverTools #66).
 
 Run with `python3 test_declaration_grammar.py` or under pytest.
 """
@@ -15,6 +16,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "cross-precision-repro"))
 
 import confirm_cells as base  # noqa: E402
+from determinism_matrix import with_declared_seed  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 # The fixture is weaver-analysis's, and since the suite split of 2026-09-30
@@ -25,22 +27,45 @@ ANALYSIS = os.environ.get("WEAVER_ANALYSIS_DIR",
                           os.path.join(REPO, "..", "WeaverAnalysis"))
 DERIVED = os.path.join(ANALYSIS, "tests", "fixtures", "derived-surrogate.toml")
 
-# A declaration only TOML 1.1 reads: its inline table spans two lines.
+# A declaration only TOML 1.1 reads: its inline tables span lines, and each
+# ends with a comma.
 MULTILINE_INLINE = """session = "s-karl-1"
 
 [spu-instruction.decoder]
+model-binding = {
+  artifact = "/models/a.gguf", # its comment stays
+}
 tunable-values = {
-  seed = 451234785645 }
+  seed = 451234785645,
+}
 """
+NO_TOML = "session = \n"
 
 
-def test_the_declaration_weaver_analysis_writes_is_toml_1_0():
+def python_reads_1_1():
+    try:
+        tomllib.loads("a = {\n}")
+    except tomllib.TOMLDecodeError:
+        return False
+    return True
+
+
+def refusal(act):
+    """What `act` refuses with, or None where it does not refuse."""
+    try:
+        act()
+    except ValueError as e:
+        return str(e)
+    return None
+
+
+def test_the_declaration_weaver_analysis_writes_is_read_here():
     # The one declaration the suite writes by serializer, pinned byte for
     # byte by weaver-analysis's driver and parsed by weaver-types's config
-    # tests, read here by the 1.0 reader too. Perturbation: write an inline
-    # table across two lines into the file and this refuses.
+    # tests, read here by tomllib too. Perturbation: cut the file inside a
+    # string and this refuses.
     # The fixture carries one character outside the Basic Multilingual Plane,
-    # so the 1.0 reader is shown decoding it. weaver-analysis's derive wrote
+    # so tomllib is shown decoding it. weaver-analysis's derive wrote
     # it in the identity block until the identity ruling removed that block
     # from diagnostic declarations (WeaverAnalysis #29), and now writes it in
     # the model binding's artifact. Either place is accepted, so this test
@@ -56,28 +81,34 @@ def test_the_declaration_weaver_analysis_writes_is_toml_1_0():
         assert artifact.endswith("q8_0 \U0001F600.gguf"), artifact
 
 
-def test_a_toml_1_1_declaration_is_diagnosed_by_name():
-    # Admin's parser takes a multiline inline table and tomllib does not, so
-    # the harness names the grammar rather than refusing without a reason,
-    # and at preflight names the file. Perturbation: drop the grammar from
-    # the refusal and the message loses it.
-    try:
-        base.declaration_seed(MULTILINE_INLINE)
-    except ValueError as e:
-        assert "not a TOML 1.0 document" in str(e), e
-    else:
-        raise AssertionError("a TOML 1.1 declaration read")
+def test_a_toml_1_1_declaration_is_read_where_python_reads_1_1():
+    # Admin's parser takes this text, so the harness takes it wherever its
+    # Python can, and rewrites it with every other byte kept. Where Python
+    # cannot, the refusal says that the version is the cause. Perturbation:
+    # refuse what 1.0 lacks whatever Python reads, and 3.15 fails here; drop
+    # the version from the refusal, and 3.14 does.
+    said = refusal(lambda: base.declaration_seed(MULTILINE_INLINE))
+    if not python_reads_1_1():
+        assert said and "is not a TOML document this Python reads" in said and "TOML 1.1" in said, said
+        return
+    assert said is None, said
+    assert base.declaration_seed(MULTILINE_INLINE) == 451234785645
+    assert with_declared_seed(MULTILINE_INLINE, 7) == MULTILINE_INLINE.replace("451234785645", "7")
+    assert base.with_artifact(MULTILINE_INLINE, "/b.gguf") == MULTILINE_INLINE.replace("/models/a.gguf", "/b.gguf")
+
+
+def test_a_text_that_is_no_toml_is_refused_by_name():
+    # On every Python, and at preflight with the file's name. Perturbation:
+    # let tomllib's own error through and the message loses the document.
+    said = refusal(lambda: base.declaration_seed(NO_TOML))
+    assert said and said.startswith("the declaration is not a TOML document this Python reads"), said
     with tempfile.TemporaryDirectory() as tmp:
         decl = os.path.join(tmp, "karl.toml")
         with open(decl, "w") as fh:
-            fh.write(MULTILINE_INLINE)
+            fh.write(NO_TOML)
         cfg = dict(declaration=decl, admin_bin="/bin/true", repo=tmp)
-        try:
-            base.run_files(cfg, rewrites=False)
-        except ValueError as e:
-            assert "not a TOML 1.0 document" in str(e) and decl in str(e), e
-        else:
-            raise AssertionError("preflight read a TOML 1.1 declaration")
+        said = refusal(lambda: base.run_files(cfg, rewrites=False))
+        assert said and "is not a TOML document this Python reads" in said and decl in said, said
 
 
 if __name__ == "__main__":

@@ -30,7 +30,7 @@ holds both rules, part by part. One part per job:
 | `compare.py` | the comparison of a source turn with its replay, the eight pinned `CHECKS` |
 | `shell.py` | running a command, `sh`, and naming a failure, `_why` |
 | `devices.py` | the devices a load bound: the scope's cards from the driver, the worker's log as the cross-check |
-| `declaration.py` | the declaration read as TOML 1.0, its seed and artifact, one value rewritten in place |
+| `declaration.py` | the declaration read as TOML, its seed and artifact, one value rewritten in place |
 | `config.py` | the config and the preflight checks made before the run writes anything |
 | `admin_config.py` | admin's configuration read as admin reads it, and the SPU it names |
 | `provenance_close.py` | whether a reader came back with a reading, and how the close relates to the start |
