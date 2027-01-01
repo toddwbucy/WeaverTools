@@ -45,7 +45,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--handoffs', required=True, type=Path)
     parser.add_argument('--deposit', required=True, type=Path)
-    parser.add_argument('--operator', default='todd')
+    parser.add_argument('--operator', required=True,
+                        help='the user name of the operator on the box, whose uid is --uid')
     parser.add_argument('--uid', type=int, default=1000)
     args = parser.parse_args()
     source = Path(__file__).resolve().parent

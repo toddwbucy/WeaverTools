@@ -212,7 +212,7 @@ def test_a_file_admin_does_not_class_is_refused():
 def test_a_retired_map_chooses_nothing():
     """A root still carrying the retired SPU map, naming the run's agent, reads
     `spu-binary`: admin no longer reads the map, so the matrix does not."""
-    files = {"spu-implementations": "python /opt/weaver/python-spu/python-spu.pyz\n",
+    files = {"spu-implementations": "python /opt/weaver/bin/another-spu\n",
              "agent-spu": "karl python\n", "allow-list": "ada\n"}
     assert resolve(files) == ("/opt/weaver/bin/weaver-spu", "admin config spu-binary")
 

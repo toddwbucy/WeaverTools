@@ -159,7 +159,7 @@ def unit_devices(cfg, invocation):
 
     **Read from the driver, not from what an engine chose to print.** The
     log's `using device` lines are llama.cpp's, and the native backend
-    and `python-spu` print none, so a run of either recorded no device. The
+    prints none, so a run of it recorded no device. The
     scope's control group lists every process of the load, the agent's
     cgroup beneath it with the SPU the harness forks, and `nvidia-smi` lists
     each process holding a CUDA context with the card it holds. A card held

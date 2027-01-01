@@ -36,7 +36,7 @@ holds both rules, part by part. One part per job:
 | `provenance_close.py` | whether a reader came back with a reading, and how the close relates to the start |
 | `weights_and_binaries.py` | the weights and the weaver binaries, by sha256 |
 | `toolchain.py` | the Rust toolchain in force at the repository, and what runs the SPU |
-| `python_spu.py` | the SPU's kind, and a Python SPU's interpreter, lock and prefix |
+| `spu_kind.py` | the SPU's kind: a binary, and a script refused by name |
 | `engine_libraries.py` | the engine libraries the SPU computes with, by sha256 |
 | `admin_driving.py` | the admin's verbs under `sudo -n`, the gate socket and its turns, the run's last unload |
 | `trace.py` | reading the trace: runs from its tail, a run's load event, a run's turns |
@@ -55,8 +55,7 @@ repository's opening, `test_both_spus.py` from this repository's #7,
 `test_one_entry_point.py` from #716, and `test_record_offset.py` from #698. Each is a plain script and exits non-zero
 on the first failure. `test_declaration_grammar.py` reads WeaverAnalysis's
 `tests/fixtures/derived-surrogate.toml` from `../WeaverAnalysis` or from
-`WEAVER_ANALYSIS_DIR`, and `test_both_spus.py` reads python-spu's
-`scripts/tree_digest.py` from `../WeaverAgent` or from `WEAVER_AGENT_REPO`:
+`WEAVER_ANALYSIS_DIR`:
 
 ```
 python3 test_seed_schedule.py
@@ -99,7 +98,7 @@ One JSON file per box. The matrix reads these fields:
 | `trace` | yes | the agent's trace sink, which every comparison is read from |
 | `admin_bin` | yes | the installed `weaver-admin` |
 | `admin_config` | yes | the base of the admin's configuration, passed as `WEAVER_ADMIN_CONFIG`; the run reads the agent's own root beneath it, `<admin_config>/<agent>/`, as the admin does |
-| `repo` | yes | the checkout of the agent's repository the stack was built from, for the toolchain reading, and for a Python SPU the `python-spu/` lock and readers its engine libraries are read by |
+| `repo` | yes | the checkout of the agent's repository the stack was built from, for the toolchain reading |
 | `loop_sha256` | optional | the sha256 of the loop the agent composes with, 64 lowercase hex digits or refused at preflight, which every load is held to, a load composed by another being a fault. Absent, the loop is unchecked |
 
 **`cells` is read only by `--cells`.** It lists the cross-precision protocol's cells,

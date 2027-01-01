@@ -248,34 +248,23 @@ being made only where both sides are readings and not where a closing read faile
 **Each reading reads what the SPU actually is.**
 
 - **The weights.** A file artifact is read by its sha256. A directory, the safetensors
-  export the native backend and `python-spu` serve, is read whole: a digest over its
+  export the native backend serves, is read whole: a digest over its
   files' paths relative to it, sorted, each with its sha256. A symbolic link in it or
   at its path, anything but a regular file, and a subdirectory the walk cannot list are
   unreadable rather than followed or skipped.
-- **The engine libraries of a Rust SPU** are what `ldd` resolves for it: llama.cpp's
+- **The engine libraries of the SPU** are what `ldd` resolves for it: llama.cpp's
   libraries, and the CUDA runtime, cuBLAS, cuBLASLt, cuRAND, NVRTC and the driver that
   a build with `cuda` links. Each is `DT_NEEDED`, and the native backend's matmuls are
   cuBLAS's.
-- **The engine libraries of a Python SPU.** A Python SPU is a file whose first line
-  opens `#!`: the zipapp `python-spu-Spec` section 2 ships, whose first line names its
-  pinned interpreter by one absolute path in a prefix's `bin`. Any other first line is
-  unreadable. Its engine libraries are three entries:
-  - the zipapp's sha256;
-  - `python-spu/requirements.lock` in the config's `repo`, recorded by sha256 only
-    where `installed_set.py`, run by the SPU's own interpreter, holds the installed set
-    to it, and only if the lock reads the same before and after that check;
-  - the interpreter's prefix, digested whole by `python-spu`'s `tree_digest.py`, which
-    covers the interpreter, every installed package and the CUDA libraries PyTorch
-    brings.
-
-  `ldd` names nothing a Python engine computes with. The process's own mappings are
-  closed to this reader by the dumpable flag both SPUs clear, and section 8 of
-  `python-spu-Spec` faults the process on code mapped from outside the prefix. So the
-  prefix is the whole of what it can run.
+- **The SPU is a binary.** A file whose first line opens `#!` is refused by name, in the
+  engine libraries and in the toolchain: what it computes with is its interpreter's, and
+  no reader here reads that. The Python SPU was such a file. It retired on 2026-10-20
+  (issue #16), and the readers it had here stand in git up to
+  11d09758c61eeae3154601125c910c593ab37dad. The result that used them is
+  `results/2026-10-01-two-spus/`.
 - **The toolchain** is `rustc` at the repository's pin, and beside it, under `spu`, what
-  runs the SPU: `binary` for a Rust SPU, built by that `rustc`, or a Python SPU's
-  interpreter by its own version and the lock's sha256. Each end reads it for the SPU
-  that end resolved once for every collector.
+  runs the SPU: `binary`, built by that `rustc`. Each end reads it for the SPU that end
+  resolved once for every collector.
 
 **The serving device is read from the driver for each load as it stands.** Admin's start
 step stands each load in the transient scope `weaver-<agent>.scope` in `weaver.slice`,
@@ -303,7 +292,7 @@ and its organs print are not. A block is taken only once it is complete, the eng
 next line seen after the device lines, since a block of several cards can reach the log
 a line at a time, and more than one load after the offset is unreadable. A block naming
 other cards than the processes hold, or one that never completes, is unreadable. An
-engine that prints none, the native backend and `python-spu` among them, leaves the
+engine that prints none, as the native backend does, leaves the
 driver's read standing with the log's empty read recorded beside it. **A log read whole
 is its own control.** A log this run may not open refuses at the open and is unreadable,
 so an empty read after the offset is an engine that printed no device line. **The run
@@ -481,12 +470,9 @@ weights' opening reading. The declaration is read, and where the run rewrites it
 opened for writing and its directory must be writable for the backup. The admin binary
 must be a regular file with an execute bit, since it runs under `sudo`, and the
 repository a directory. The stack's opening readings are taken there, the admin
-configuration's entries, the binaries they name, the SPU and each library it links, or
-for a Python SPU its zipapp, its lock held to the installed set and its prefix's digest,
+configuration's entries, the binaries they name, the SPU and each library it links,
 and a reading that is not one, or that resolved a binary by a guess, is refused, since
-the exit could never count it held. A Python SPU's readings need the config's `repo` to
-be a checkout of the agent's repository, whose `python-spu/` carries the lock and the
-two readers. The trace and the gate socket stand only once a load
+the exit could never count it held. The trace and the gate socket stand only once a load
 has, and each is awaited where it is read. No loop file is opened: the loop is held by
 its digest against each load event.
 
@@ -599,7 +585,9 @@ The results, which land dated in this probe's `results/`. The runs that predate 
 directory are held in `weaver-experiments` with the deposits they produced. On
 olympus: 2026-08-27, 2026-08-29 and its loop run, the clock-state run of 2026-09-06
 and the seed and W0 runs of 2026-09-08. On thinkpad: 2026-08-27, 2026-08-29 at
-`616d0d4` and 2026-08-29 on the basic loop. The clock-state driver, which locks the
+`616d0d4` and 2026-08-29 on the basic loop. **The thinkpad run at `616d0d4` has no
+summary, and olympus's of 2026-08-29 has a stale one beside its own**:
+`results/2026-08-29-two-deposits/` says what each can show. The clock-state driver, which locks the
 card's clock before every load, stays in `weaver-experiments` with the result it
 produced and joins this probe by its own act. How to run the probe on a box is
 `code/README.md`'s, as is its file list: `determinism_matrix.py`, the one entry point,

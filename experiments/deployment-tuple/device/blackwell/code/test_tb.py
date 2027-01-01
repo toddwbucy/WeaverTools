@@ -160,7 +160,7 @@ class Fixture(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        self.plan = prepare.template(self.root, 'todd', 1000)
+        self.plan = prepare.template(self.root, 'an-operator', 1000)
         self.plan['rulings'] = {k: f'https://github.com/toddwbucy/WeaverTools/issues/679#issuecomment-{n}' for n, k in enumerate(self.plan['rulings'], 1)}
         self.source = self.root / 'source.ndjson'
         self.source.write_text(trace('r'))
@@ -598,6 +598,27 @@ print('WAITING',flush=True);o.wait('measure:B1-s451234785645-n1',timeout=10,poll
         self.assertFalse(list(self.root.glob('.tb-*')))
 
 
+class PrepareTests(unittest.TestCase):
+    def test_staging_asks_who_the_operator_is(self):
+        """The plan names an account that root later looks up, so staging takes it
+        from the caller and refuses without it, before a file is written.
+        Perturbation: give `--operator` a default and the refusal is gone."""
+        with tempfile.TemporaryDirectory() as tmp:
+            handoffs = Path(tmp) / 'handoffs'
+            asked = ['prepare.py', '--handoffs', str(handoffs), '--deposit', tmp]
+            said = io.StringIO()
+            with patch.object(sys, 'argv', asked), contextlib.redirect_stderr(said):
+                with self.assertRaises(SystemExit) as refused:
+                    prepare.main()
+            self.assertNotEqual(refused.exception.code, 0)
+            self.assertIn('--operator', said.getvalue().splitlines()[-1])
+            self.assertFalse(handoffs.exists())
+            with patch.object(sys, 'argv', asked + ['--operator', 'an-operator']), contextlib.redirect_stdout(io.StringIO()):
+                prepare.main()
+            plan = json.loads((handoffs / 'tb-evidence' / 'tb-plan.json').read_text())
+            self.assertEqual(plan['operator'], 'an-operator')
+
+
 class ReadingTests(unittest.TestCase):
     def rec(self):
         # extract_run's real key set (golden.EXTRACT_RUN_KEYS); field keys are
@@ -606,7 +627,7 @@ class ReadingTests(unittest.TestCase):
                     field={20:dict(ranked=[{'token':i,'probability':.005} for i in range(200)],realized=1)})
 
     def test_exact_rejects_empty_partial_and_changed(self):
-        t=prepare.template(Path('/deposit'),'todd',1000)['tuple']
+        t=prepare.template(Path('/deposit'),'an-operator',1000)['tuple']
         # #683 thread 44: series() elects by the shared identity predicate, so
         # a 1 the validator would also refuse elects nothing here either.
         self.assertIn('surprisals',driver.series(t));self.assertNotIn('surprisals',driver.series(dict(t,surprisal=1)))
@@ -752,7 +773,7 @@ class PayloadTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.base=Path(self.tmp.name);self.root=self.base/'install';self.model=self.base/'model'
-        self.plan=prepare.template(self.base/'deposit','todd',1000)
+        self.plan=prepare.template(self.base/'deposit','an-operator',1000)
         self.planpath=self.base/'plan';self.planpath.write_text('{}')
         for name,value in [('ROOT',self.root),('MODEL',self.model),('TRUSTED',self.base)]:
             p=patch.object(payload,name,value);p.start();self.addCleanup(p.stop)
@@ -1443,7 +1464,7 @@ class DriverTests(unittest.TestCase):
 
     def test_exact_holds_the_input_length(self):
         # #683 thread 46: the input length is part of exactness for pairs too.
-        t=prepare.template(Path('/deposit'),'todd',1000)['tuple']
+        t=prepare.template(Path('/deposit'),'an-operator',1000)['tuple']
         a=dict(copy.deepcopy(self.free),input_tokens=10);b=dict(copy.deepcopy(a),input_tokens=11)
         self.assertTrue(driver.exact(t,a,copy.deepcopy(a)));self.assertFalse(driver.exact(t,a,b))
 
@@ -1867,7 +1888,7 @@ class JsonEqualityTests(unittest.TestCase):
         # A result file holds the field's keys as JSON strings and a fresh
         # extraction as ints: both read as one record, and '03' is not 3.
         d=DriverTests('test_exact_holds_the_input_length');d.setUp();self.addCleanup(d.doCleanups)
-        t=prepare.template(Path('/deposit'),'todd',1000)['tuple']
+        t=prepare.template(Path('/deposit'),'an-operator',1000)['tuple']
         a=copy.deepcopy(d.free);k=next(iter(a['field']))
         written=dict(copy.deepcopy(a),field={str(kk):v for kk,v in a['field'].items()})
         padded=dict(copy.deepcopy(a),field={('0'+str(kk) if kk==k else kk):v for kk,v in a['field'].items()})
@@ -1988,7 +2009,8 @@ class StagingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             command=[sys.executable,str(Path(__file__).with_name('prepare.py')),
-                     '--handoffs',str(root/'handoffs'),'--deposit',str(root/'deposit')]
+                     '--handoffs',str(root/'handoffs'),'--deposit',str(root/'deposit'),
+                     '--operator','an-operator']
             staged=subprocess.run(command,capture_output=True,text=True)
             self.assertEqual(staged.returncode,0,staged.stderr)
             state=root/'handoffs/tb-evidence/tb-state.json'
