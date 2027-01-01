@@ -21,7 +21,9 @@ and opens no socket. nvidia-smi runs only where /sys/module/nvidia stands. It ne
 a partial report: where a source cannot be read or a value breaks its bound, it writes
 nothing to standard output, writes the cause to standard error, and exits 1. A usage
 error exits 2: an option missing, unknown or given twice, a stage other than pairing, or
-planes other than separate or shared. Every source is readable by any user, so it may run as nobody.
+planes other than separate or shared. Where the reader of standard output closes its end
+before it has read the report, it says so on standard error and exits 3. Every source is
+readable by any user, so it may run as nobody.
 
 Standard library only. The commands run with a fixed PATH and the C locale, each under a
 time bound.
@@ -460,8 +462,15 @@ def main(argv, root="/", runner=run, now=None):
     except Fail as e:
         sys.stderr.write("weaver-survey: no report: %s\n" % e)
         return 1
-    sys.stdout.buffer.write(body)
-    sys.stdout.buffer.flush()
+    try:
+        sys.stdout.buffer.write(body)
+        sys.stdout.buffer.flush()
+    except BrokenPipeError:
+        # The interpreter flushes standard output once more as it exits, and would meet the
+        # closed pipe again, so what is left of the report goes to /dev/null.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.stderr.write("weaver-survey: the reader closed its end before it read the report\n")
+        return 3
     return 0
 
 

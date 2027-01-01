@@ -253,7 +253,9 @@ cause to refuse. A refused report stays stored verbatim, and nothing is read fro
   output, writes the cause to standard error, and exits 1.
 - **Its exit status:** 0 with a report, 1 with no report, and 2 where its arguments are
   not the form above, with its usage line on standard error and nothing on standard
-  output. Its first line runs the interpreter in isolated mode (`python3 -I`), so
+  output. It is 3 where the reader of its standard output closed its end before it had
+  read the report, with one line on standard error that says so (added 2027-01-01). The
+  reader may hold a part of the report then, and takes none of it. Its first line runs the interpreter in isolated mode (`python3 -I`), so
   neither its own folder nor `PYTHONPATH` nor the user's site reaches it, whoever calls
   it.
 
