@@ -599,7 +599,9 @@ The results, which land dated in this probe's `results/`. The runs that predate 
 directory are held in `weaver-experiments` with the deposits they produced. On
 olympus: 2026-08-27, 2026-08-29 and its loop run, the clock-state run of 2026-09-06
 and the seed and W0 runs of 2026-09-08. On thinkpad: 2026-08-27, 2026-08-29 at
-`616d0d4` and 2026-08-29 on the basic loop. The clock-state driver, which locks the
+`616d0d4` and 2026-08-29 on the basic loop. **The thinkpad run at `616d0d4` has no
+summary, and olympus's of 2026-08-29 has a stale one beside its own**:
+`results/2026-08-29-two-deposits/` says what each can show. The clock-state driver, which locks the
 card's clock before every load, stays in `weaver-experiments` with the result it
 produced and joins this probe by its own act. How to run the probe on a box is
 `code/README.md`'s, as is its file list: `determinism_matrix.py`, the one entry point,
