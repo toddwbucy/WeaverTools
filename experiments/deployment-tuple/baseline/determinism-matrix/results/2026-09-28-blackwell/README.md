@@ -103,9 +103,10 @@ On the bulk store olympus exports and thinkpad mounts, one directory per run und
 `/mnt/bulk-store/weaver-testing/`. Each deposit's `run-console.log`, where the run
 wrote one, is byte-identical to its `matrix.log` by `cmp`.
 
-But for the paragraph of 2027-01-01 at the head of four, the notes here are verbatim
-copies of the notes in the deposits, so the hashes below
-hold for both. G1 was applied to the new prose here, this index and the `COMMANDS.md`
+**The hashes below are those of the files in the deposits.** The notes of run2, run3, run4
+and run5 here have a paragraph more, of 2027-01-01, so their bytes are not the
+deposits' and the hash of each `RESULT` file below does not hold for the copy here. But
+for that paragraph the notes here are verbatim copies. G1 was applied to the new prose here, this index and the `COMMANDS.md`
 files, and not to the notes, each being a record. The scripts are the commands as run,
 and where one read a path under the operator's home its header says what that path is
 written as here. No home path, IP address, email address or username appears in any

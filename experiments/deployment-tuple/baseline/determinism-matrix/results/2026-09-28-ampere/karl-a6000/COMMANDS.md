@@ -127,14 +127,17 @@ The clock paragraph's whole-window figures:
 python3 experiments/deployment-tuple/baseline/determinism-matrix/results/2026-09-28-ampere/clock_stats.py /bulk-store/weaver-testing/determinism-matrix-olympus-2026-09-27-39fe573-karl-a6000
 ```
 
-Its per-session figures, the clock samples joined to the sessions, for both A6000 runs:
+Its per-session figures, the clock samples joined to the sessions, for both A6000 runs.
+**This is the record of what was run on 2026-09-28, and it does not run from this tree.**
+Its script stands in git at 11d09758c61eeae3154601125c910c593ab37dad and gave the old
+figures. The command in use is the next one.
 
 ```
 python3 experiments/deployment-tuple/baseline/determinism-matrix/results/2026-09-28-ampere/clock_join.py /bulk-store/weaver-testing/determinism-matrix-olympus-2026-09-27-39fe573-karl-a6000 /bulk-store/weaver-testing/determinism-matrix-olympus-2026-09-27-39fe573-fred-a6000
 ```
 
-The join as corrected on 2027-01-01 (issue #13), which gives the new figures. The command
-above gave the old ones, by a script that git holds at 11d09758:
+The join as corrected on 2027-01-01 (issue #13), which gives the new figures. This is the
+command in use:
 
 ```
 python3 experiments/deployment-tuple/baseline/determinism-matrix/code/clock_join.py /bulk-store/weaver-testing/determinism-matrix-olympus-2026-09-27-39fe573-karl-a6000 /bulk-store/weaver-testing/determinism-matrix-olympus-2026-09-27-39fe573-fred-a6000

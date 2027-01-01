@@ -45,12 +45,13 @@ gate. It compares three seven-hour runs of the baseline determinism matrix, all 
 The deposits are on the shared bulk store, which olympus exports and the thinkpad mounts
 at `/mnt/bulk-store/weaver-testing/`. Each holds its run's record, log, summary, clock
 log, box facts, config and `evidence/`, and none of them is copied here. Each olympus
-deposit also carries its own `RESULT-2026-09-28.md`, and the same two notes sit beside
-this README as `karl-a6000/RESULT-2026-09-28.md` and `fred-a6000/RESULT-2026-09-28.md`.
+deposit also carries its own `RESULT-2026-09-28.md`, and the corrected copies of the two
+sit beside this README as `karl-a6000/RESULT-2026-09-28.md` and `fred-a6000/RESULT-2026-09-28.md`.
 Run3 carries thinkpad's own note, and `../2026-09-28-blackwell/` holds its report. This
-README is the comparison across the three. It is kept three times, byte for byte, in the
-repository as `2026-09-28-ampere/README.md` under the determinism matrix's `results/`
-and in each olympus deposit as `RESULT-2026-09-28-a6000-pair.md`, and every relative
+README is the comparison across the three. It is kept three times. The originals are in
+the two olympus deposits as `RESULT-2026-09-28-a6000-pair.md`. The one in the repository,
+`2026-09-28-ampere/README.md` under the determinism matrix's `results/`, is the corrected
+copy of 2027-01-01, and until that date the three were the same. Every relative
 path in it, every "here" and every "beside this README" is read from the repository's
 copy.
 

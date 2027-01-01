@@ -36,12 +36,13 @@ it compares four seven-hour runs of the baseline determinism matrix, all at stac
 
 The deposits are on the shared bulk store, which olympus exports and the thinkpad mounts
 at `/mnt/bulk-store/weaver-testing/`, and none of them is copied here. The Ada deposit
-carries its own `RESULT-2026-09-28.md`, and the same note sits beside this README as
+carries its own `RESULT-2026-09-28.md`, and its corrected copy sits beside this README as
 `fred-ada/RESULT-2026-09-28.md`. `../2026-09-28-ampere/` holds the A6000 pair's report
 and `../2026-09-28-blackwell/` run3's. This README is the comparison across the four. It
-is kept twice, byte for byte, in the repository as `2026-09-28-ada/README.md` under the
-determinism matrix's `results/` and in the Ada deposit as
-`RESULT-2026-09-28-ada-cell.md`, and every relative path in it, every "here" and every
+is kept twice. The original is in the Ada deposit as `RESULT-2026-09-28-ada-cell.md`. The
+one in the repository, `2026-09-28-ada/README.md` under the determinism matrix's
+`results/`, is the corrected copy of 2027-01-01, and until that date the two were the
+same. Every relative path in it, every "here" and every
 "beside this README" is read from the repository's copy.
 
 ## Why this cell
