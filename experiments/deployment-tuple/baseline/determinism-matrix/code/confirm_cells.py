@@ -48,7 +48,7 @@ PARTS = tuple(importlib.import_module(f"confirm_cells_parts.{name}") for name in
     "provenance_close",
     "weights_and_binaries",
     "toolchain",
-    "python_spu",
+    "spu_kind",
     "engine_libraries",
     "admin_driving",
     "trace",

@@ -1,5 +1,5 @@
 """The engine libraries the SPU computes with, by sha256: the libraries
-`ldd` names for a binary SPU, and the Python SPU's prefix for a zipapp.
+`ldd` names for it.
 
 A module of the harness, which `confirm_cells.py` presents as one module.
 It reaches another part's names through that part's module, never a
@@ -9,7 +9,7 @@ every caller meets.
 import hashlib
 import re
 
-from . import admin_config, python_spu, shell
+from . import admin_config, shell, spu_kind
 
 
 # **The libraries the decode math runs in**: llama.cpp's, and the CUDA
@@ -46,15 +46,13 @@ def engine_libraries(cfg, spu=None):
     # look at as absent on Python 3.14: nothing there and there-but-unreadable
     # are two findings and each names itself.
     try:
-        interpreter = python_spu._stat_spu(spu)
+        spu_kind._stat_spu(spu)
     except FileNotFoundError:
         return {"unreadable": f"no SPU binary at {spu}"}
     except OSError as e:
         return {"unreadable": f"the SPU binary at {spu} does not stat: {shell._why(e)}"}
     except ValueError as e:
         return {"unreadable": shell._why(e)}
-    if interpreter is not None:
-        return python_spu._python_engine(cfg, spu, interpreter)
     r = shell.sh(["ldd", spu])
     if r.returncode != 0:
         return {"unreadable": f"ldd exit {r.returncode} on {spu}: "

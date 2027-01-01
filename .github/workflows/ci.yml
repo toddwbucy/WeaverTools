@@ -3,13 +3,6 @@
 # new rule.
 #
 # Left out, each by name. They need what this machine does not have:
-# - five of test_both_spus.py, which read python-spu's own digest script from a
-#   checkout of WeaverAgent beside this one:
-#     test_a_lock_the_prefix_does_not_hold_is_unreadable
-#     test_a_prefix_digest_is_of_the_prefix_and_never_of_nothing
-#     test_a_python_spu_reads_its_zipapp_lock_and_prefix
-#     test_a_zipapp_first_line_is_held_to_one_bare_absolute_path
-#     test_the_toolchain_names_what_runs_the_spu
 # - one of test_declaration_grammar.py, which reads a fixture from a checkout of
 #   WeaverAnalysis beside this one:
 #     test_the_declaration_weaver_analysis_writes_is_read_here
@@ -51,7 +44,7 @@ jobs:
           failed=0
           for test in test_*.py; do
             case $test in
-              test_both_spus.py | test_declaration_grammar.py) continue ;;
+              test_declaration_grammar.py) continue ;;
             esac
             echo "== $test"
             python3 "$test" || { echo "FAILED $test"; failed=1; }
@@ -66,13 +59,6 @@ jobs:
           import importlib, sys, traceback
           sys.path.insert(0, ".")
           LEFT_OUT = {
-              "test_both_spus": {
-                  "test_a_lock_the_prefix_does_not_hold_is_unreadable",
-                  "test_a_prefix_digest_is_of_the_prefix_and_never_of_nothing",
-                  "test_a_python_spu_reads_its_zipapp_lock_and_prefix",
-                  "test_a_zipapp_first_line_is_held_to_one_bare_absolute_path",
-                  "test_the_toolchain_names_what_runs_the_spu",
-              },
               "test_declaration_grammar": {
                   "test_the_declaration_weaver_analysis_writes_is_read_here",
               },

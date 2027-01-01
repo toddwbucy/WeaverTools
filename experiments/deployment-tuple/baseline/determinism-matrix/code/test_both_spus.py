@@ -1,15 +1,12 @@
-"""The provenance readers a run with both SPUs relies on, each held by a test that fails
-when its rule is perturbed: the weights of a safetensors directory, the serving device of
-an engine that prints no llama.cpp lines, the engine libraries of a Rust SPU that links
-CUDA and of a Python SPU, the interpreter a Python SPU runs on, and the SPU a load served.
+"""The provenance readers a run on either engine of the SPU relies on, each held by a test
+that fails when its rule is perturbed: the weights of a safetensors directory, the serving
+device of an engine that prints no llama.cpp lines, the engine libraries of an SPU that
+links CUDA, and the SPU a load served.
 Run with `python3 test_both_spus.py` or under pytest.
 """
 import contextlib
-import hashlib
 import io
-import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -33,7 +30,7 @@ def model_directory(root, files=None):
 
 
 def test_a_directory_artifact_is_read_whole():
-    """python-spu-Spec section 5: a directory artifact is a digest over its sorted
+    """A directory artifact is a digest over its sorted
     relative paths and each file's sha256. The same files in another order of
     creation read the same; a byte changed, a file renamed or a file added reads
     otherwise. Perturbation: hash the paths' sha256 alone without the names, and the
@@ -97,117 +94,6 @@ def test_a_directory_the_walk_cannot_read_refuses():
 
 
 
-# The digest script is python-spu's own, in the agent's repository beside this one in
-# the suite workshop's layout; WEAVER_AGENT_REPO names it where the checkouts sit
-# elsewhere. The real script, so the reader is held to the line it actually prints.
-REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", ".."))
-AGENT = os.environ.get("WEAVER_AGENT_REPO", os.path.join(REPO, "..", "WeaverAgent"))
-TREE_DIGEST = os.path.join(AGENT, "python-spu", "scripts", "tree_digest.py")
-
-
-def python_spu(tmp, installed=0, interpreter_exit=0):
-    """A Python SPU as python-spu installs one: a prefix whose `bin` holds the
-    interpreter (here a shell script running this Python), a zipapp whose first line
-    names it, and a repository carrying the lock, the real `tree_digest.py` and an
-    `installed_set.py` answering `installed`. Answers the config and the SPU."""
-    prefix = os.path.join(tmp, "prefix")
-    os.makedirs(os.path.join(prefix, "bin"))
-    os.makedirs(os.path.join(prefix, "lib", "torch"))
-    interpreter = os.path.join(prefix, "bin", "python3.14")
-    with open(interpreter, "w") as fh:
-        fh.write(f"#!/bin/sh\n[ {interpreter_exit} -eq 0 ] || exit {interpreter_exit}\n"
-                 f"exec {sys.executable} \"$@\"\n")
-    os.chmod(interpreter, 0o755)
-    with open(os.path.join(prefix, "lib", "torch", "libcublas.so.12"), "wb") as fh:
-        fh.write(b"kernels")
-    spu = os.path.join(prefix, "python-spu.pyz")
-    with open(spu, "wb") as fh:
-        fh.write(b"#!" + interpreter.encode() + b"\nPK\x03\x04zip")
-    repo = os.path.join(tmp, "repo")
-    scripts = os.path.join(repo, "python-spu", "scripts")
-    os.makedirs(scripts)
-    shutil.copy(TREE_DIGEST, scripts)
-    with open(os.path.join(scripts, "installed_set.py"), "w") as fh:
-        fh.write(f"import sys\nprint('torch: 2.9.1 installed, lock pins 2.9.0') if {installed} else None\n"
-                 f"sys.exit({installed})\n")
-    with open(os.path.join(repo, "python-spu", "requirements.lock"), "w") as fh:
-        fh.write("torch==2.9.0 \\\n    --hash=sha256:00\n")
-    return {"agent": "alpha", "repo": repo}, (spu, "admin config spu-binary")
-
-
-def lock_sha(cfg):
-    return base._sha256(os.path.join(cfg["repo"], "python-spu", "requirements.lock"))
-
-
-def test_a_python_spu_reads_its_zipapp_lock_and_prefix():
-    """python-spu-Spec sections 2, 5 and 8: a Python SPU's engine libraries are the
-    zipapp, the lock its prefix is held to and the prefix's digest, and a library
-    changed in the prefix reads otherwise. Perturbation: drop the Python branch from
-    `engine_libraries`, and `ldd` on a script names no library, unreadable."""
-    with tempfile.TemporaryDirectory() as tmp:
-        cfg, spu = python_spu(tmp)
-        one = base.engine_libraries(cfg, spu)
-        assert base.is_reading(one), one
-        assert set(one) == {"zipapp", "requirements.lock", "prefix"}, one
-        assert one["zipapp"]["sha256"] == base._sha256(spu[0])
-        assert one["requirements.lock"]["sha256"] == lock_sha(cfg)
-        assert one["prefix"]["path"] == os.path.join(tmp, "prefix")
-        with open(os.path.join(tmp, "prefix", "lib", "torch", "libcublas.so.12"), "ab") as fh:
-            fh.write(b"!")
-        two = base.engine_libraries(cfg, spu)
-        assert base.close_hashes(two)["prefix"] != base.close_hashes(one)["prefix"], (one, two)
-
-
-def test_a_lock_the_prefix_does_not_hold_is_unreadable():
-    """The lock's hash is recorded only where the installed set is the lock's, since a
-    lock states what should be installed and not what is. Perturbation: drop the exit
-    check on `installed_set.py`, and a prefix holding another torch records the lock."""
-    with tempfile.TemporaryDirectory() as tmp:
-        cfg, spu = python_spu(tmp, installed=1)
-        reading = base.engine_libraries(cfg, spu)
-        assert not base.is_reading(reading), reading
-        assert "not held to the lock" in reading["requirements.lock"]["unreadable"], reading
-        assert "2.9.1" in reading["requirements.lock"]["unreadable"], reading
-
-
-def test_a_prefix_digest_is_of_the_prefix_and_never_of_nothing():
-    """The digest is `tree_digest.py`'s line for the prefix asked, and the script's
-    refusal of an empty or unreadable tree is unreadable here. Perturbations: drop the
-    check that the line names the prefix, and a script answering for another tree is
-    recorded; drop the exit check, and an empty prefix records an empty digest."""
-    with tempfile.TemporaryDirectory() as tmp:
-        cfg, spu = python_spu(tmp)
-        script = os.path.join(cfg["repo"], "python-spu", "scripts", "tree_digest.py")
-        with open(script, "w") as fh:
-            fh.write(f"print('{'a' * 64}  /elsewhere')\n")
-        reading = base.engine_libraries(cfg, spu)
-        assert not base.is_reading(reading) and "cannot hold" in reading["prefix"]["unreadable"], reading
-        shutil.copy(TREE_DIGEST, script)
-        files = base._python_spu_files(cfg)
-        empty = os.path.join(tmp, "empty")
-        os.mkdir(empty)
-        reading = base._prefix_digest(files, empty)
-        assert reading["sha256"] is None and "holds no entries" in reading["unreadable"], reading
-
-
-def test_a_zipapp_first_line_is_held_to_one_bare_absolute_path():
-    """The prefix the readers digest is derived from the interpreter the first line
-    names, so a line of any other form than the build writes is unreadable: arguments,
-    a relative path, an interpreter outside a `bin`, a path with `..`, no line end.
-    Perturbation: take the line's first word, and `#!/p/bin/python3 -I` reads as the
-    interpreter `/p/bin/python3`."""
-    with tempfile.TemporaryDirectory() as tmp:
-        cfg, (spu, how) = python_spu(tmp)
-        for head in (b"#!/p/bin/python3 -I\n", b"#!python3\n", b"#!/p/python3\n",
-                     b"#!/p/x/../bin/python3\n", b"#!/p/bin/python3", b"#!\n"):
-            with open(spu, "wb") as fh:
-                fh.write(head)
-            reading = base.engine_libraries(cfg, (spu, how))
-            assert set(reading) == {"unreadable"}, (head, reading)
-            runtime = base._spu_runtime(cfg, spu)
-            assert set(runtime) == {"unreadable"}, (head, runtime)
-
-
 def test_a_rust_spu_records_the_cuda_libraries_it_links():
     """A Rust SPU built with `cuda` links the CUDA runtime, cuBLAS, cuBLASLt, cuRAND and
     the driver, `DT_NEEDED` all, and its matmuls are cuBLAS's, so each is read beside
@@ -232,43 +118,35 @@ def test_a_rust_spu_records_the_cuda_libraries_it_links():
         assert set(reading) == set(names) - {"libc.so.6"}, reading
 
 
-def test_the_toolchain_names_what_runs_the_spu():
-    """python-spu-Spec section 5: the toolchain reads per implementation, `rustc` for
-    the Rust SPU and the interpreter's version with the lock's hash for a Python one,
-    and an interpreter that does not answer is unreadable rather than the `rustc`
-    reading standing alone. Perturbation: drop the `spu` entry from `toolchain`, and
-    neither the interpreter nor the failure is in the reading."""
+def test_a_script_is_no_spu_this_harness_reads():
+    """The SPU is a binary. A file opening `#!`, as the Python SPU retired on
+    2026-10-20 was, is unreadable by name in the engine libraries and in the
+    toolchain, never `ldd`'s word on a script or a toolchain that did not build it.
+    Perturbation: answer `binary` for any file that stands, and both read."""
     rust = subprocess.CompletedProcess([], 0, "rustc stub\n", "")
-    real = base.sh
-
-    def sh(args, **kw):
-        return rust if args[0] in ("rustc", "rustup") else real(args, **kw)
-
+    ldd = subprocess.CompletedProcess([], 0, "", "")
+    saved = base.sh
     with tempfile.TemporaryDirectory() as tmp:
-        cfg, spu = python_spu(tmp)
-        base.sh = sh
+        script, binary = os.path.join(tmp, "spu.pyz"), os.path.join(tmp, "weaver-spu")
+        for path, data in ((script, b"#!/usr/bin/python3\nPK"), (binary, b"\x7fELF")):
+            with open(path, "wb") as fh:
+                fh.write(data)
+        cfg = {"agent": "alpha", "repo": tmp}
+        base.sh = lambda args, **kw: ldd if args[0] == "ldd" else rust
         try:
-            tools = base.toolchain(cfg, spu)
-            assert base.is_reading(tools), tools
-            assert tools["spu"]["kind"] == "python", tools
-            assert tools["spu"]["version"] == sys.version, tools
-            assert tools["spu"]["lock_sha256"] == lock_sha(cfg), tools
-            saved = base._stat_spu
-            base._stat_spu = lambda p: None
-            try:
-                assert base.toolchain(cfg, spu)["spu"] == {"kind": "binary"}
-            finally:
-                base._stat_spu = saved
+            for path in (script, binary, os.path.join(tmp, "absent")):
+                spu = (path, "admin config spu-binary")
+                read = {"libraries": base.engine_libraries(cfg, spu),
+                        "toolchain": base.toolchain(cfg, spu)["spu"]}
+                if path == binary:
+                    assert read["toolchain"] == {"kind": "binary"}, read
+                    continue
+                for said in read.values():
+                    assert set(said) == {"unreadable"}, read
+                    assert ("is a script" in said["unreadable"]) == (path == script), read
+            assert set(base.toolchain(cfg, (None, "none"))["spu"]) == {"unreadable"}
         finally:
-            base.sh = real
-    with tempfile.TemporaryDirectory() as tmp:
-        cfg, spu = python_spu(tmp, interpreter_exit=3)
-        base.sh = sh
-        try:
-            tools = base.toolchain(cfg, spu)
-        finally:
-            base.sh = real
-        assert not base.is_reading(tools), tools
+            base.sh = saved
 
 
 def test_the_matrix_reads_the_toolchain_for_the_spu_it_resolved_at_both_ends():
@@ -401,7 +279,7 @@ def test_no_card_held_or_a_driver_that_does_not_read_is_unreadable():
 def test_the_engines_own_lines_cross_check_the_driver():
     """Where the engine prints its device lines into the worker's log they must name
     the cards the scope's processes hold, the driver's eight-digit domain read as the
-    engine's four; where it prints none, as the native backend and python-spu do, the
+    engine's four; where it prints none, as the native backend does, the
     driver's read stands and the log's empty read is recorded beside it.
     Perturbation: drop the comparison, and a log naming another card is held as this
     load's."""
@@ -507,7 +385,7 @@ def log_read(engine_lines=(), since=0, shut=False):
 
 
 def test_a_quiet_engines_log_reads_as_an_engine_that_printed_none():
-    """The native backend and python-spu print no device line. The worker's log is
+    """The native backend prints no device line. The worker's log is
     a file, so a log this run may not read refuses at its open, and a log read whole
     with no device line after the offset is an engine that printed none, with no
     control needed (the journal's empty answer to an unprivileged reader needed

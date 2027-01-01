@@ -27,8 +27,8 @@ class LinkInArtifact(OSError):
 
 
 def _directory_sha256(path):
-    """A directory artifact's digest, per python-spu-Spec section 5's rule for this
-    reader: every regular file beneath it, by its path relative to the directory in
+    """A directory artifact's digest, by this reader's own rule
+    (determinism-matrix-Spec section 5): every regular file beneath it, by its path relative to the directory in
     sorted order, each contributing that path and its own sha256, and the whole
     hashed once more. **A symbolic link anywhere refuses**, since which bytes a link
     names is a fact of the moment it is followed and not of the artifact; so does

@@ -6,7 +6,7 @@ It reaches another part's names through that part's module, never a
 copied name, so a replacement a test sets on `confirm_cells` is the one
 every caller meets.
 """
-from . import admin_config, python_spu, shell
+from . import admin_config, shell, spu_kind
 
 
 def toolchain(cfg, spu=None):
@@ -27,10 +27,9 @@ def toolchain(cfg, spu=None):
     silent.
 
     **The SPU's runtime rides beside it**, under `spu`, for the SPU the caller
-    resolved once for every collector: a binary is the `rustc` above's, and a
-    Python SPU is its interpreter's version and the lock's sha256, without
-    which a run served by `python-spu` would record the compiler of every
-    organ but the one that decodes.
+    resolved once for every collector: a binary is the `rustc` above's, and
+    anything else is unreadable, never that `rustc` standing for a toolchain
+    that did not build the SPU.
     """
     repo = cfg.get("repo")
     if not repo:
@@ -78,5 +77,5 @@ def toolchain(cfg, spu=None):
             said = active.stderr.strip()[:200]
             out["active_toolchain"] = {"unreadable":
                 f"rustup exit {active.returncode}" + (f": {said}" if said else "")}
-    out["spu"] = python_spu._spu_runtime(cfg, (spu if spu is not None else admin_config._resolve_spu(cfg))[0])
+    out["spu"] = spu_kind._spu_runtime((spu if spu is not None else admin_config._resolve_spu(cfg))[0])
     return out
