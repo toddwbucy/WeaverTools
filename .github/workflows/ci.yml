@@ -12,7 +12,7 @@
 #     test_the_toolchain_names_what_runs_the_spu
 # - one of test_declaration_grammar.py, which reads a fixture from a checkout of
 #   WeaverAnalysis beside this one:
-#     test_the_declaration_weaver_analysis_writes_is_toml_1_0
+#     test_the_declaration_weaver_analysis_writes_is_read_here
 # - five host tests, which run-all.sh names as skipped where a tool is missing:
 #   t-btrfs-reads.sh, t-device-code.sh, t-seal-compact.sh and t-sealed-file.sh
 #   need qemu-img, and t-runtime-package.sh needs Arch's makepkg.
@@ -34,9 +34,10 @@ concurrency:
 
 jobs:
   python:
-    # This image's own Python is 3.14. The declaration tests need a tomllib that
-    # reads TOML 1.0, and the one of 3.15 reads 1.1. The survey's tests need the
-    # spelling of an IPv4 address inside an IPv6 one that 3.12 does not write.
+    # This image's own Python is 3.14, whose tomllib reads TOML 1.0. The one of
+    # 3.15 reads 1.1, and the declaration tests hold on both. The survey's tests
+    # need the spelling of an IPv4 address inside an IPv6 one that 3.12 does not
+    # write.
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -73,7 +74,7 @@ jobs:
                   "test_the_toolchain_names_what_runs_the_spu",
               },
               "test_declaration_grammar": {
-                  "test_the_declaration_weaver_analysis_writes_is_toml_1_0",
+                  "test_the_declaration_weaver_analysis_writes_is_read_here",
               },
           }
           failed = 0

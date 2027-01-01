@@ -1,4 +1,4 @@
-"""The agent's declaration, read as TOML 1.0: its one seed and its one
+"""The agent's declaration, read as TOML: its one seed and its one
 artifact taken at their paths, one value rewritten in place with every
 other byte kept, the domains a seed and a path the stack resolves are held
 to, and the canonical JSON a record value is compared by.
@@ -226,16 +226,15 @@ def canonical(value):
 
 
 def declaration_document(declaration, what="declaration"):
-    """The declaration parsed as TOML 1.0, or the refusal naming why not.
-    Declarations are written in the TOML 1.0 grammar, the subset every reader
-    in the suite shares, per weaver-types-Spec section 2, and tomllib reads
-    exactly that, so a file using TOML 1.1 syntax admin's parser also takes is
-    diagnosed here rather than refused without a reason."""
+    """The declaration parsed as TOML, or the refusal naming why not. Admin's
+    parser is the authority and reads TOML 1.1. What tomllib reads is taken,
+    with no narrower rule held here: 1.1 from Python 3.15, and 1.0 before it,
+    where the refusal names the version, since the file may be right."""
     try:
         return tomllib.loads(declaration)
     except tomllib.TOMLDecodeError as e:
-        raise ValueError(f"the {what} is not a TOML 1.0 document, the grammar every"
-                         f" reader in the suite shares (weaver-types-Spec section 2): {e}") from None
+        raise ValueError(f"the {what} is not a TOML document this Python reads (TOML 1.1"
+                         f" from Python 3.15, and TOML 1.0 before it): {e}") from None
 
 
 def declared_value(document, path):
