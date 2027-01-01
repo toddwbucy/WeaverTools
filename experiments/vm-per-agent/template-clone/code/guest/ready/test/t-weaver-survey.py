@@ -618,6 +618,33 @@ for what, args in usage_cases:
     check("%s: exit 2, nothing on standard output, the usage named" % what,
           p.returncode == 2 and p.stdout == b"" and p.stderr.startswith(b"usage: weaver-survey --stage pairing --state-at <place>"))
 
+
+# 8. A reader that closes its end before it reads (WeaverTools #51). The survey's own main
+# runs in a process of its own, as the image runs it, with the report's bytes given to it.
+# A small report and a large one, since it hangs on the interpreter's buffer whether the
+# write or the flush meets the closed pipe. Perturbation: take the catch out of main, and each gives a
+# traceback; leave standard output on the pipe, and the exit's own flush adds its lines.
+CLOSED = """import importlib.machinery, importlib.util, sys
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location("weaver_survey", sys.argv[1],
+    loader=importlib.machinery.SourceFileLoader("weaver_survey", sys.argv[1]))
+ws = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ws)
+ws.survey = lambda *a, **k: b"x" * int(sys.argv[2])
+sys.exit(ws.main(["weaver-survey"] + sys.argv[3:]))
+"""
+for size in (100, 60000):
+    read_end, write_end = os.pipe()
+    os.close(read_end)
+    p = subprocess.run([sys.executable, "-I", "-c", CLOSED, SURVEY, str(size)] + ARGS,
+                       stdout=write_end, stderr=subprocess.PIPE, timeout=60)
+    os.close(write_end)
+    check("a reader that closed its end, a report of %d bytes: exit 3 and one line (%d, %r)" % (size, p.returncode, p.stderr[-160:]),
+          p.returncode == 3 and p.stderr == b"weaver-survey: the reader closed its end before it read the report\n")
+p = subprocess.run([sys.executable, "-I", "-c", CLOSED, SURVEY, "60000"] + ARGS, capture_output=True, timeout=60)
+check("the same report to a reader that reads: exit 0 and every byte",
+      p.returncode == 0 and p.stdout == b"x" * 60000 and p.stderr == b"")
+
 print("== %d passed, %d failed (in %s)" % (passed, failed, T))
 if failed:
     sys.exit(1)
