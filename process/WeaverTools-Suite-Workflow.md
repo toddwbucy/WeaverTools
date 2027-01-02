@@ -57,9 +57,9 @@ An act reaches `main` through one pull request, built from smaller ones.
 
 1. **The brief.** The Planner sends the Executor a brief: the goal, what is already ruled
    out, the files and Spec sections to read, the sub-acts and their order, the acceptance,
-   and the scope boundary. The brief stays outside the repository. What was asked and what
-   was built stand in the stack's pull request, and a ruling that must last stands in a
-   Spec or an issue.
+   and the scope boundary. The brief stays outside the repository. What was asked and
+   what was built stand in the stack's pull request, and a ruling that must last stands
+   in a Spec or an issue.
 2. **The stack.** The Executor branches the stack from `main` as `act/<name>` and opens
    the stack pull request as a draft against `main`.
 3. **The sub-acts.** Each sub-act is a branch from the stack's head, opened as a draft
