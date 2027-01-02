@@ -179,16 +179,17 @@ agent. The survey runs locally, and its report crosses over TLS. The report's fo
 `weaver-survey/1`, stated in `weaver-survey-format.md` in this directory. The ready
 layer is the connectors' two accounts and the pairing account, the folders the pairing
 uses, and a unit that makes each connector's key and request at a box's first boot,
-before any login. The Spec of the image build states both (`weaver-appliance-build-Spec`
-section 2). Releases 1.0 to 4.0 carry neither.
+before any login. The Spec of the retired Arch image's build states both
+(`docs/profiles/weaver-appliance-build-Spec.md` section 2, in this repository's git at
+`7661e66c41730538d63eb3aa54aade8863528c22`). The survey stands in `appliance/survey/`.
+Releases 1.0 to 4.0 carry neither.
 
 **The image will carry a setup script** (the operator's rulings of 2026-11-16 on the
 setup pages and the operator's addendum of the same day). The appliance's console goes
 straight to the setup script, which pairs the appliance with the console, runs the
 survey, and lays its disks, per section 3.5. It is phase 2's, and section 8 names it.
 Once Weaver Web's Confirm stands, it lays the agent with WeaverAgent's `create-agent.sh`
-and reports the outcome to Weaver Web in the form `weaver-laid/1`, stated in
-`weaver-laid-format.md` in this directory (the operator's approval of 2026-12-12), per
+and reports the outcome to Weaver Web (the operator's approval of 2026-12-12), per
 section 3.5.
 
 **The image does not update itself.** Automatic package updates and firmware updates are
@@ -337,9 +338,8 @@ beneath the addendum:
 
 **Once the console's Confirm stands, the setup script lays the agent** (the operator's
 approval of 2026-12-12). It reads the confirmed choices from the console, runs
-WeaverAgent's `create-agent.sh` with them, and reports the outcome in the form
-`weaver-laid/1` (`weaver-laid-format.md` in this directory). `create-agent.sh` makes the
-agent's own accounts. It lays the agent's folder under the folder the box's stack record
+WeaverAgent's `create-agent.sh` with them, and reports the outcome. `create-agent.sh`
+makes the agent's own accounts. It lays the agent's folder under the folder the box's stack record
 names, which in phase 2 is the state drive's mount by default (section 3.4).
 
 The pairing step belongs to the connectors. The setup script and its drive setup are the
@@ -405,7 +405,7 @@ lives in the charter named. This document does not state it with authority.
 | `weaver-admin-operator-contract` (WeaverAgent) | The member that carries the operator's choice of trace sink from the console to admin. | Not filed. |
 | the deployment tuple (WeaverAgent) | The guest CPU as a member. The tag of section 5. | Not filed. |
 | `weaver-web-PRD` (WeaverWeb) | Enrollment on the link port, with keys made in the appliance and signed by the console. The link's one unauthenticated surface, with the two browser pages that answer before a session named apart. The console described as management-plane software. The trace sink as a declared field. The clone of an enrolled appliance as a note. The model source ruled on 2026-11-16: Hugging Face only, for now. | On pull request 118, under amendment for the rulings of 2026-11-15. |
-| this repository | The Spec of the image build, under this profile. | As of 2026-11-15 it is section 10 of `template-clone-Spec`, on pull request 31. It moves to its own document. |
+| this repository | The Spec of the image build, under this profile. | The Arch image's stands in git at `7661e66c41730538d63eb3aa54aade8863528c22`. The Fedora image's is not written. |
 
 **The image build's Spec is the one artifact gated on issue 28.** The enrollment work
 and the admin work are not gated on it.
@@ -466,8 +466,9 @@ first-boot seed, no secret, and the held kernel. That image predates the rulings
 in a repository. It is owed with the Spec of the image build.
 
 **Release 2.0's evidence stands in the Spec of the image build**
-(`weaver-appliance-build-Spec`, in this directory), which records its record build and
-the cardless proof of the sealed image.
+(`docs/profiles/weaver-appliance-build-Spec.md`, in git at
+`7661e66c41730538d63eb3aa54aade8863528c22`), which records its record build and the
+cardless proof of the sealed image.
 
 ### 7.2 What is owed
 

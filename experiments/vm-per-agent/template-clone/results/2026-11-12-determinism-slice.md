@@ -1,5 +1,11 @@
 # The determinism slice: one agent on the host, then in a virtual machine, 2026-11-12
 
+**The scripts and documents that this note names stand in git alone**, since 2027-01-02:
+`code/`, `COMMANDS.md`, the two briefs, `template-clone-Spec.md` and
+`docs/profiles/weaver-appliance-build-Spec.md`, each at this repository's commit
+`7661e66c41730538d63eb3aa54aade8863528c22`. The image they built is retired.
+The survey is the one part still in use, and it stands in `appliance/survey/`.
+
 A dated measurement for toddwbucy/WeaverWeb issue #71, read by no gate. The operator's
 question was to run the agent on the host, move that agent into a virtual machine and run
 it there, then compare: are the bits different or the same?

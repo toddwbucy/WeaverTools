@@ -1,6 +1,6 @@
-# The tests of the experiments' own code and of the appliance's survey, on every pull request and on main. The
-# names of the jobs, `python` and `host`, are what main requires: a new name is a
-# new rule.
+# The tests of the experiments' own code and of the appliance's survey, on every pull
+# request and on main. The names of the jobs, `python` and `host`, are what main
+# requires: a new name is a new rule.
 #
 # Left out, by name: one of test_declaration_grammar.py, which reads a fixture from a
 # checkout of WeaverAnalysis beside this one:

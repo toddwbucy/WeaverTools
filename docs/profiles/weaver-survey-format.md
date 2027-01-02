@@ -221,7 +221,8 @@ cause to refuse. A refused report stays stored verbatim, and nothing is read fro
 
 - **The image carries the survey from release 5.0, at
   `/opt/weaver-appliance/bin/weaver-survey`** (the operator's rulings of 2026-11-19;
-  `weaver-appliance-build-Spec` section 2). The image build's proof runs it once on a
+  `docs/profiles/weaver-appliance-build-Spec.md` section 2, in git at
+  `7661e66c41730538d63eb3aa54aade8863528c22`). The image build's proof ran it once on a
   box's first boot, as `nobody`, with `--stage pairing`, the two places
   `/mnt/weaver/state` and `/mnt/weaver/models`, and the guest's one address with global
   scope on a card that is up given as both planes under `--planes shared`. Nothing is

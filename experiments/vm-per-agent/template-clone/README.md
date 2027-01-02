@@ -1,5 +1,11 @@
 # One template, one clone: the WeaverAgent stack in a virtual machine, 2026-11-11
 
+**The scripts and documents that this note names stand in git alone**, since 2027-01-02:
+`code/`, `COMMANDS.md`, the two briefs, `template-clone-Spec.md` and
+`docs/profiles/weaver-appliance-build-Spec.md`, each at this repository's commit
+`7661e66c41730538d63eb3aa54aade8863528c22`. The image they built is retired.
+The survey is the one part still in use, and it stands in `appliance/survey/`.
+
 A dated measurement for toddwbucy/WeaverWeb issue #71, read by no gate: one template
 virtual machine built from a cloud image with the WeaverAgent deploy scripts as they
 stand, sealed, cloned once, and an agent created in the clone, with every break
