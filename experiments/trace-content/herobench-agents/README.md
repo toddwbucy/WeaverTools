@@ -8,12 +8,11 @@ member's typed landing sees real traffic. Two agents were set up on one model,
 `pyra` served by python-spu on the second. `rusty` ran. `pyra` was refused at load, and
 its runs are a second act.
 
-The deposit is on the shared bulk store at
-`/bulk-store/weaver-testing/herobench-agents-2026-09-29/`, mounted on the thinkpad under
-`/mnt/bulk-store/weaver-testing/`. It holds rusty's trace and state store, every task's
-character log and grade, the probes, pyra's refusal, the box facts and `SHA256SUMS`, and
-none of it is copied here. The CLI, the loop file, the run script and the identity
-prefix are beside this note in `code/`, and `COMMANDS.md` gives how each step ran.
+The deposit is `herobench-agents-2026-09-29/` on the shared bulk store. It holds rusty's
+trace and state store, every task's character log and grade, the probes, pyra's refusal,
+the box facts and `SHA256SUMS`, and none of it is copied here. The CLI, the loop file,
+the run script and the identity prefix are beside this note in `code/`, and
+`COMMANDS.md` gives how each step ran.
 
 ## What was run
 

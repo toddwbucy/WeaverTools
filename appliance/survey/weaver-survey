@@ -11,8 +11,8 @@ operator chose for the two drives and the addresses chosen for the two planes. E
 and each address must be in the one spelling of section 1.1. Each address must be listed
 by ip -j addr show with global scope on a card that is up, with the prefix length given.
 
-The image carries it at /opt/weaver-appliance/bin/weaver-survey (weaver-appliance-build-Spec
-section 2, the ready layer).
+The image carries it at /opt/weaver-appliance/bin/weaver-survey (the format document,
+section 5).
 
 Reads each source of section 1, read only, and writes one JSON object and one newline to
 standard output: format first, every member nested as section 1 names it. It writes no

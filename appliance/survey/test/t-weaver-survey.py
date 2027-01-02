@@ -4,8 +4,7 @@ reader written from weaver-survey/2 sections 1.1 and 3, which reads version 1 to
 Standard library only.
 
 It names nvidia-smi, modinfo, findmnt, ip and systemd-detect-virt, though it runs none of
-them: a host that keeps tests naming a card's driver confined runs it through its own
-runner (HOST_TESTS, weaver-appliance-build-Spec section 1). test/host/t-survey.sh runs it.
+them. CI's job `host` runs it.
 
 Every machine here is made up and illustrative: its CPU, its cards and their addresses.
 
@@ -26,7 +25,7 @@ SURVEY = os.path.join(os.path.dirname(HERE), "weaver-survey")
 EXAMPLE = os.path.join(HERE, "fixtures", "weaver-survey-1-worked-example.json")
 EXAMPLE_SHA = "334959d40dd7c01450782852da4b7ef7982a90f0a6af70cf9c66b30656673acc"
 EXAMPLE2 = os.path.join(HERE, "fixtures", "weaver-survey-2-worked-example.json")
-FORMAT_DOC = os.path.join(HERE, *[os.pardir] * 7, "docs", "profiles", "weaver-survey-format.md")
+FORMAT_DOC = os.path.join(HERE, *[os.pardir] * 3, "docs", "profiles", "weaver-survey-format.md")
 # The survey has no .py suffix, as the image carries it, so its loader is named.
 spec = importlib.util.spec_from_file_location(
     "weaver_survey", SURVEY, loader=importlib.machinery.SourceFileLoader("weaver_survey", SURVEY))
@@ -644,6 +643,14 @@ for size in (100, 60000):
 p = subprocess.run([sys.executable, "-I", "-c", CLOSED, SURVEY, "60000"] + ARGS, capture_output=True, timeout=60)
 check("the same report to a reader that reads: exit 0 and every byte",
       p.returncode == 0 and p.stdout == b"x" * 60000 and p.stderr == b"")
+
+# 9. The file as the image carries it: no suffix, python3 in isolated mode, plain ASCII.
+body = open(SURVEY, "rb").read()
+check("the survey runs as python3 in isolated mode from its first line", body.split(b"\n")[0] == b"#!/usr/bin/python3 -I")
+p = subprocess.run([sys.executable, "-I", SURVEY], capture_output=True, timeout=60)
+check("its usage names it as the image carries it, with no suffix: exit 2 (%d)" % p.returncode,
+      p.returncode == 2 and p.stdout == b"" and b"usage: weaver-survey --stage pairing --state-at <place>" in p.stderr)
+check("the survey is ASCII", body.isascii())
 
 print("== %d passed, %d failed (in %s)" % (passed, failed, T))
 if failed:
