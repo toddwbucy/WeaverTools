@@ -189,8 +189,9 @@ setup pages and the operator's addendum of the same day). The appliance's consol
 straight to the setup script, which pairs the appliance with the console, runs the
 survey, and lays its disks, per section 3.5. It is phase 2's, and section 8 names it.
 Once Weaver Web's Confirm stands, it lays the agent with WeaverAgent's `create-agent.sh`
-and reports the outcome to Weaver Web (the operator's approval of 2026-12-12), per
-section 3.5.
+(the operator's approval of 2026-12-12) and shows the outcome at the appliance's console,
+per section 3.5. It sends Weaver Web no report of it: `setup report` takes the survey's
+alone (`weaver-web-Spec` section 8.3).
 
 **The image does not update itself.** Automatic package updates and firmware updates are
 off. What the operator changes after boot is the operator's, per section 1.
@@ -338,9 +339,11 @@ beneath the addendum:
 
 **Once the console's Confirm stands, the setup script lays the agent** (the operator's
 approval of 2026-12-12). It reads the confirmed choices from the console, runs
-WeaverAgent's `create-agent.sh` with them, and reports the outcome. `create-agent.sh`
-makes the agent's own accounts. It lays the agent's folder under the folder the box's stack record
-names, which in phase 2 is the state drive's mount by default (section 3.4).
+WeaverAgent's `create-agent.sh` with them, and shows the outcome at the appliance's
+console. No document states a form for that outcome, since none is sent: `setup report`
+takes the survey's report alone (`weaver-web-Spec` section 8.3). `create-agent.sh` makes
+the agent's own accounts. It lays the agent's folder under the folder the box's stack
+record names, which in phase 2 is the state drive's mount by default (section 3.4).
 
 The pairing step belongs to the connectors. The setup script and its drive setup are the
 image's, phase 2's, per section 8. In the rulings: "Every root act runs on the box at a
