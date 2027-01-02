@@ -189,8 +189,8 @@ setup pages and the operator's addendum of the same day). The appliance's consol
 straight to the setup script, which pairs the appliance with the console, runs the
 survey, and lays its disks, per section 3.5. It is phase 2's, and section 8 names it.
 Once Weaver Web's Confirm stands, it lays the agent with WeaverAgent's `create-agent.sh`
-(the operator's approval of 2026-12-12) and shows the outcome at the appliance's console,
-per section 3.5. It sends Weaver Web no report of it: `setup report` takes the survey's
+(the operator's approval of 2026-12-12) and shows the outcome at the appliance's
+console, per section 3.5. It sends Weaver Web no report of it: `setup report` takes the survey's
 alone (`weaver-web-Spec` section 8.3).
 
 **The image does not update itself.** Automatic package updates and firmware updates are
