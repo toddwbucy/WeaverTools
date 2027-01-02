@@ -2,7 +2,8 @@
 
 A plan, reviewed as a plan before any candidate is fitted, and read by no gate. Nothing
 below has been run. It settles the protocol that the classifier sketch,
-`docs/project/sketch-the-trace-content-classifier.md`, section 4 drafts and section 5's
+WeaverAgent's `docs/project/sketch-the-trace-content-classifier.md` at commit
+`ff9ee580688327e0417eb40494fad0d4fb40caaf`, section 4 drafts and section 5's
 protocol cell sends here, and a further finding against the protocol is answered in this
 document. The measurement it follows is `experiments/trace-content/label-split/`, which
 counts the positions and makes the case for building a classifier. This plan chooses

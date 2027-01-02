@@ -140,7 +140,8 @@ uses the standard library alone (the ruling of 2026-11-30). The runner needs Pyt
 or later, and refuses an older interpreter at a load (WeaverAgent's
 `weaver-harness-Spec` section 2.5 and `weaver-harness-loop-contract` section 7). Python
 3.15.2 was measured on the first agent appliance on 2026-11-26 (WeaverAgent's
-`docs/project/brief-2026-11-26-the-loop-process.md`).
+`docs/project/brief-2026-11-26-the-loop-process.md` at commit
+`ff9ee580688327e0417eb40494fad0d4fb40caaf`).
 
 **The binaries of the WeaverAgent system are compiled from named commits.** Releases 1.0
 to 5.0 compiled them inside the image, then removed the build tooling and the source
@@ -149,9 +150,9 @@ driver version and its own version.
 
 **How a Fedora image is made.** In development the stack is built on a build virtual
 machine and carried, as one set of bytes, to a clean Fedora virtual machine by the carry
-set (the carry act's brief, WeaverAgent's `docs/project/brief-2026-11-23-carry.md`, on
-the `act/carry` stack and not merged). That virtual machine is then finished and sealed.
-The written build of the Fedora image is not in this repository yet.
+set (the carry act's brief, WeaverAgent's `docs/project/brief-2026-11-23-carry.md` at
+commit `ff9ee580688327e0417eb40494fad0d4fb40caaf`). That virtual machine is then
+finished and sealed. The written build of the Fedora image is not in this repository yet.
 
 **The build is made to be reproducible from its commits** (ruling of 2026-11-15). Two
 build settings do it: a compiler flag that fixes the names of the compiler's temporary
